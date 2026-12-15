@@ -5,11 +5,12 @@ import { registerSnake, snake } from './snake.mjs';
 import { presets, movementClock } from './speed.mjs';
 import { themes, themeStyles, drawBoard } from './themes.mjs';
 import { shortcuts } from './shortcuts.mjs';
+import { messages, resolveLanguage } from './i18n.mjs';
 
-export const defaults = { best: 0, difficulty: 1, interval: presets[1], theme: 'classic' };
+export const defaults = { best: 0, difficulty: 1, interval: presets[1], theme: 'pixel', language: 'auto' };
 
 export function mergeSettings(current, change) {
-  const { best, difficulty, interval, theme } = change ?? {};
+  const { best, difficulty, interval, theme, language } = change ?? {};
   if (Number.isInteger(best) && best > current.best && best <= 3960 && best % 10 === 0) current.best = best;
   if (Number.isInteger(difficulty) && presets[difficulty]) {
     current.difficulty = difficulty;
@@ -19,6 +20,7 @@ export function mergeSettings(current, change) {
     current.interval = interval;
   }
   if (typeof theme === 'string' && Object.hasOwn(themes, theme)) current.theme = theme;
+  if (['auto', 'zh', 'en'].includes(language)) current.language = language;
   return current;
 }
 
@@ -31,6 +33,8 @@ export function script(settings) {
     const drawBoard = ${drawBoard};
     const movementClock = ${movementClock};
     const shortcuts = ${shortcuts};
+    const messages = ${JSON.stringify(messages)};
+    const resolveLanguage = ${resolveLanguage};
     const data = ${JSON.stringify(mergeSettings({ ...defaults }, settings))};
     const save = patch => {
       (${mergeSettings})(data, patch);

@@ -86,7 +86,7 @@ async function start() {
         try {
           let state;
           if (client && client.origin === page.origin) {
-            state = await client.evaluate('typeof window.__ptmodMiniSave === "function" && window.__ptmodMiniGames?.heartbeat(' + data.best + ')');
+            state = await client.evaluate('typeof window.__ptmodMiniSave === "function" && window.__ptmodMiniGames?.heartbeat(' + data.best + ',' + JSON.stringify(data.language) + ')');
           }
           if (!state) {
             await remove(key);

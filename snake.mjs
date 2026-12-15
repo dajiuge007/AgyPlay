@@ -1,15 +1,15 @@
+import { drawBoard } from './themes.mjs';
+
 export function registerSnake(snake, play) {
   return {
     id: 'snake',
-    name: 'Snake',
-    description: '收集果实，让小蛇长大。小心墙壁和自己的尾巴。',
-    icon: `<svg viewBox="0 0 54 54" aria-hidden="true">
-      <rect width="54" height="54" fill="#10382f"/>
-      <path d="M10 36 Q10 42 18 42 H30 A7 7 0 0 0 30 28 H20 A7 7 0 0 1 20 14 H30" fill="none" stroke="#a5ee82" stroke-width="8" stroke-linecap="round"/>
-      <rect x="23" y="8" width="13" height="12" rx="5" fill="#a5ee82"/>
-      <circle cx="31" cy="12" r="1.6" fill="#10382f"/>
-      <circle cx="44" cy="15" r="4" fill="#ff8663"/>
-    </svg>`,
+    icon(canvas, theme) {
+      canvas.dataset.theme = theme;
+      canvas.style.setProperty('--cell', 'calc(100% / 7) calc(100% / 7)');
+      drawBoard(canvas, {
+        size: 7, body: [10,9,8,15,22,23,24,25,26,33,40,39,38,37,36], food: 12, heading: 1
+      }, theme);
+    },
     initialize: (root, data, save, exit) => play(root, snake(), data, save, exit)
   };
 }

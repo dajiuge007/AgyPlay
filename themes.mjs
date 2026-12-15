@@ -1,8 +1,8 @@
 export const themes = {
-  classic: { name: '经典', title: 'Classic' },
-  pixel: { name: '像素', title: 'Pixel' },
-  neon: { name: '霓虹', title: 'Neon' },
-  minimal: { name: '极简', title: 'Minimal' }
+  pixel: { zh: '像素', en: 'Pixel' },
+  classic: { zh: '经典', en: 'Classic' },
+  neon: { zh: '霓虹', en: 'Neon' },
+  minimal: { zh: '极简', en: 'Minimal' }
 };
 
 export const themeStyles = `

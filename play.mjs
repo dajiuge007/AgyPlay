@@ -1,5 +1,6 @@
 import { movementClock } from './speed.mjs';
 import { drawBoard } from './themes.mjs';
+import { messages } from './i18n.mjs';
 
 export function play(root, game, data, save, exit) {
   const get = id => root.querySelector('#mg-' + id);
@@ -13,18 +14,21 @@ export function play(root, game, data, save, exit) {
     const progress = previousTail == null || game.state !== 'playing' ? 1 : clock.progress;
     drawBoard(canvas, game, data.theme, progress, previousTail, grew);
   }
-  function update() {
+  function localize() {
+    const t = messages[root.host.lang];
     const running = game.state === 'playing';
     const over = game.state === 'gameover';
-    get('score').textContent = game.score;
-    get('best').textContent = data.best;
-    get('action').textContent = running ? '暂停' : over ? '再玩一次' : '继续';
+    get('action').textContent = running ? t.pause : over ? t.replay : t.resume;
     get('restart').hidden = over;
     get('status').hidden = running;
     get('status').textContent = over
-      ? (game.food < 0 ? '通关' : '游戏结束') + ' · ' + game.score + ' 分' : '已暂停';
-    get('hint').textContent = over ? 'Enter 再玩一次　·　Esc 退出' :
-      '方向键 / WASD 转向　·　空格' + (running ? '暂停' : '继续') + '　·　Esc 退出';
+      ? (game.food < 0 ? t.won : t.over) + ' · ' + game.score + t.points : t.paused;
+    get('hint').textContent = over ? t.overHint : running ? t.playHint : t.pauseHint;
+  }
+  function update() {
+    get('score').textContent = game.score;
+    get('best').textContent = data.best;
+    localize();
     draw();
   }
   function tick(now) {
@@ -84,6 +88,7 @@ export function play(root, game, data, save, exit) {
     get state() { return game.state; },
     turn: game.turn,
     draw,
+    localize,
     destroy() {
       abort.abort();
       resize.disconnect();

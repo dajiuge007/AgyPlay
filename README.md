@@ -1,6 +1,12 @@
-# Antigravity Mini Games · 0.2.0
+# Antigravity Mini Games · 0.3.0
 
-在 Google Antigravity Desktop 的模型选择器与权限模式之间增加手柄入口。点击 **Mini Games**，选择难度，开始 Snake。支持 Windows，已在 Antigravity Desktop 2.40.1、Node.js 24.14.0 上联调。需要 Node.js 22.4+，不需要 npm 安装依赖或编译。
+在 Google Antigravity Desktop 的模型选择器与权限模式之间增加手柄入口。点击 **小游戏 / Mini Games**，选择难度，开始贪吃蛇。支持 Windows，已在 Antigravity Desktop 2.40.1、Node.js 24.14.0 上联调。需要 Node.js 22.4+，不需要 npm 安装依赖或编译。
+
+## 语言 · Language
+
+面板右上角可选 **跟随 Antigravity、中文、English**。默认自动识别 Antigravity 页面的语言标记和原生设置按钮，仅在这些信号不足时参考客户端语言偏好。未识别的语言回退为英文。选择立即生效，关闭面板或重启后保留，游戏进度不受影响。
+
+Use the selector at the top right of the panel to choose **Follow Antigravity**, **中文** or **English**. Your choice is saved locally. Switching languages keeps the current game and score.
 
 ## 安装与运行
 
@@ -23,8 +29,8 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 | 操作 | 效果 |
 | --- | --- |
 | 简单 / 普通 / 困难 | 每格 240 / 200 / 160 毫秒。首次使用默认普通，可随时切换 |
-| 设置 | 经典、像素、霓虹、极简四种预览可直接切换。默认经典，开局后点击速度栏展开设置 |
-| 速度滑块 | 左快右慢，每格 80 至 300 毫秒，每次调整 10 毫秒。手动调整进入自定义模式，点难度可回到预设 |
+| 设置 | 大厅的 Snake 图标与棋盘同步切换风格。首次使用默认像素，之后沿用上次选择。点击设置栏可展开风格预览和速度滑块 |
+| 速度滑块 | 左慢右快，蓝色填充随速度增加向右延伸。每格间隔从 300 毫秒降至 80 毫秒，每次调整 10 毫秒。手动调整进入自定义模式，点难度可回到预设 |
 | 方向键 / WASD | 每次转 90°，不能直接掉头 |
 | Enter | 在大厅开始游戏，结束后再玩一次。运行或暂停时无操作 |
 | 空格 | 开始、暂停或继续。结束后按空格不会重开 |
@@ -43,7 +49,7 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 & "$mod\Uninstall.ps1"
 ```
 
-升级前先卸载旧版本。卸载只移除本插件清单中的文件，保留 `~/.gemini/antigravity/plugin_data/agy-powertools-mods-mini-games/snake.json`。文件保存最高分 `best`、难度 `difficulty`（0、1、2 或 custom）、每格毫秒数 `interval` 和风格 `theme`。旧数据沿用原最高分及难度，并按该难度选择新速度。日志只输出到终端。
+升级前先卸载旧版本。卸载只移除本插件清单中的文件，保留 `~/.gemini/antigravity/plugin_data/agy-powertools-mods-mini-games/snake.json`。文件保存最高分 `best`、难度 `difficulty`（0、1、2 或 custom）、每格毫秒数 `interval`、风格 `theme` 和语言模式 `language`（auto、zh 或 en）。旧数据缺少语言字段时自动跟随 Antigravity。日志只输出到终端。
 
 ## 技术架构
 
@@ -51,6 +57,7 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 - `cdp.mjs` 参考 [native-host.mjs](https://github.com/WhiteBr1ck/agy-powertools/blob/main/lib/native-host.mjs)。读取 `%APPDATA%\Antigravity\DevToolsActivePort`，比对浏览器 WebSocket 标识、Antigravity/Electron 标记、页面类型、标题、回环地址、路径和调试端口。拒绝 HTTP 重定向。仅向通过检查的页面发送本插件代码。
 - `host.mjs` 使用 Windows 命名管道实现单实例和停止，只处理固定停止指令。每 2.5 秒检查窗口和连接。CDP 命令超时后重连。正常停止立即移除入口，异常断开且未重连时，页面端的 30 秒计时器负责清理，后台窗口可能延后执行。
 - `runtime.mjs` 组合本地函数并校验保存值。页面只通过指定的 CDP binding 回传游戏数据，无文件路径、命令或网络代理接口。不读取聊天内容、凭据或数据库，不修改宿主程序文件。
+- `i18n.mjs` 集中管理双语文案和语言判断。页面语言标记变化时立即检查，重新打开面板和定期连接检查时同步更新。手动选择优先于宿主语言，切换时复用原有面板和游戏循环。
 - `mount.mjs` 参考 [原生输入框增强实现](https://github.com/WhiteBr1ck/agy-powertools/blob/main/lib/native-beta-ai.js)，按实际输入框、模型和权限按钮定位工具栏，在剩余空间绝对定位入口。MutationObserver 和 ResizeObserver 处理重建和尺寸变化。入口与面板分别使用 Shadow DOM。
 - `panel.mjs` 展示游戏注册列表、速度和风格设置。游戏初始化后提供状态、转向、重绘和释放方法。`snake.mjs` 实现独立规则，`play.mjs` 管理焦点、状态和单一动画帧循环。
 - `speed.mjs` 按每帧实际耗时累加当前格进度，调速不会重置进度或重复启动循环。`themes.mjs` 为预览和棋盘提供统一 Canvas 绘制及主题样式。`shortcuts.mjs` 只在面板 ShadowRoot 上注册按键事件。

@@ -1,3 +1,5 @@
+import { messages, resolveLanguage } from './i18n.mjs';
+
 export function mount(panel, games, data, save) {
   const key = '__ptmodMiniGames';
   window[key]?.stop();
@@ -13,7 +15,7 @@ export function mount(panel, games, data, save) {
     button:hover,button[aria-expanded=true]{background:var(--secondary,#eee);color:var(--foreground,#111)}
     button:focus-visible{outline:2px solid var(--primary,#287acf)}
   </style>
-  <button type="button" aria-label="Mini Games" title="Mini Games" aria-haspopup="dialog" aria-expanded="false">
+  <button type="button" aria-haspopup="dialog" aria-expanded="false">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M8 5h8q4 0 5 5l1.3 7a2.5 2.5 0 0 1-4.3 2l-3-3H9l-3 3a2.5 2.5 0 0 1-4.3-2L3 10q1-5 5-5Z"/>
       <path d="M6 10.5h4M8 8.5v4M15 11.5h.1M18 9h.1"/>
@@ -22,14 +24,23 @@ export function mount(panel, games, data, save) {
   const button = icon.querySelector('button');
   const popup = document.createElement('ptmod-mini-panel');
   const root = popup.attachShadow({ mode: 'open' });
-  let editor, footer, model, right, anchor, release, previous, frame, lease;
+  let editor, footer, model, right, anchor, view, previous, frame, lease;
   let route = location.pathname;
 
+  function syncLanguage(mode = data.language) {
+    const lang = resolveLanguage(mode);
+    if (data.language === mode && popup.lang === lang) return;
+    data.language = mode;
+    popup.lang = entry.lang = lang;
+    button.title = messages[lang].title;
+    button.setAttribute('aria-label', button.title);
+    view?.localize();
+  }
   function close(restore = true) {
-    if (!release) return;
+    if (!view) return;
     const focused = document.activeElement === popup || document.activeElement === entry;
-    release();
-    release = null;
+    view.destroy();
+    view = null;
     popup.remove();
     button.setAttribute('aria-expanded', 'false');
     if (restore && focused) (previous?.isConnected && previous !== document.body ? previous : editor)?.focus({ preventScroll: true });
@@ -64,21 +75,25 @@ export function mount(panel, games, data, save) {
       'px;left:' + left + 'px;bottom:' + (innerHeight - top + 10) + 'px;max-height:' + Math.max(0, top - 22) + 'px';
   }
   function toggle() {
-    if (release) return close();
+    if (view) return close();
+    syncLanguage();
     previous ??= document.activeElement === entry ? editor : document.activeElement;
     document.body.append(popup);
     position();
     button.setAttribute('aria-expanded', 'true');
-    release = panel(root, () => close(), games, data, save);
+    view = panel(root, () => close(), games, data, save, language => {
+      syncLanguage(language);
+      save({ language });
+    });
   }
   entry.addEventListener('pointerdown', e => {
-    if (!release) previous = document.activeElement;
+    if (!view) previous = document.activeElement;
     e.stopPropagation();
   }, options);
   entry.addEventListener('mousedown', e => e.stopPropagation(), options);
   button.addEventListener('click', e => { e.stopPropagation(); toggle(); }, options);
   document.addEventListener('pointerdown', e => {
-    if (release && !e.composedPath().includes(popup) && !e.composedPath().includes(entry)) close(false);
+    if (view && !e.composedPath().includes(popup) && !e.composedPath().includes(entry)) close(false);
   }, { ...options, capture: true });
 
   const resize = new ResizeObserver(position);
@@ -122,10 +137,12 @@ export function mount(panel, games, data, save) {
     if (!frame) frame = requestAnimationFrame(reconcile);
   }
   const observer = new MutationObserver(records => {
+    if (records.some(r => r.target === document.documentElement)) syncLanguage();
     if (!entry.isConnected || !editor?.isConnected || !model?.isConnected || !right?.isConnected ||
         route !== location.pathname || records.some(r => footer?.contains(r.target) || r.target === anchor)) schedule();
   });
   observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(document.documentElement, { attributeFilter: ['lang'] });
   window.addEventListener('resize', schedule, options);
   window.addEventListener('focus', schedule, options);
   window.addEventListener('popstate', schedule, options);
@@ -140,11 +157,11 @@ export function mount(panel, games, data, save) {
     entry.remove();
     delete window[key];
   }
-  function heartbeat(best) {
+  function heartbeat(best, language) {
+    syncLanguage(language);
     if (best > data.best) {
       data.best = best;
-      const label = root.querySelector('#mg-best');
-      if (label) label.textContent = best;
+      for (const label of root.querySelectorAll('#mg-best, #mg-lobby-best')) label.textContent = best;
     }
     clearTimeout(lease);
     lease = setTimeout(() => { stop(); delete window.__ptmodMiniSave; }, 30000);

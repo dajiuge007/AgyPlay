@@ -1,7 +1,9 @@
 import { themes, themeStyles, drawBoard } from './themes.mjs';
 import { shortcuts } from './shortcuts.mjs';
+import { messages } from './i18n.mjs';
 
-export function panel(root, close, games, data, save) {
+export function panel(root, close, games, data, save, changeLanguage) {
+  const slowest = 300, fastest = 80;
   root.innerHTML = `
     <style>
       :host{all:initial;color:var(--foreground,#151821);font:14px/1.45 "Segoe UI",sans-serif}
@@ -9,14 +11,18 @@ export function panel(root, close, games, data, save) {
       section{background:var(--card,#fff);padding:16px}
       header,article{display:flex;align-items:center;gap:12px}
       header{justify-content:space-between;font-size:17px;font-weight:600;margin-bottom:14px}
+      #mg-language{margin-left:auto;min-width:0;max-width:50%;font:400 12px/1.4 "Segoe UI",sans-serif;
+        color:var(--foreground,#18181b);background:var(--secondary,#eee);border:0;border-radius:8px;
+        padding:5px 6px;cursor:pointer}
+      #mg-language option{background:var(--card,#fff);color:var(--foreground,#18181b)}
       article{background:var(--secondary,#f4f5f7);border-radius:14px;padding:14px;cursor:pointer}
-      svg{width:54px;flex:none;border-radius:14px}
+      article canvas{width:54px;height:54px;flex:none;border-radius:14px}
       b{font-size:16px}
       p{margin:3px 0 0;font-size:13px;color:var(--muted-foreground,#777)}
       button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:10px;background:transparent}
       button:hover{background:var(--secondary,#eee)}
       #mg-close{width:28px;height:28px;font-size:20px;line-height:1}
-      button:focus-visible{outline:2px solid var(--primary,#287acf);outline-offset:2px}
+      button:focus-visible,select:focus-visible{outline:2px solid var(--primary,#287acf);outline-offset:2px}
       #mg-levels,.mg-actions,.mg-stats{display:flex;gap:6px;align-items:center}
       #mg-levels{background:var(--secondary,#eee);padding:3px;border-radius:12px;margin:10px 0 6px}
       #mg-levels button{flex:1;padding:5px;color:var(--muted-foreground,#71717a);font-size:13px}
@@ -25,6 +31,8 @@ export function panel(root, close, games, data, save) {
       #mg-action{flex:1;background:var(--primary,#2F75C3);color:var(--primary-foreground,white)}
       #mg-action:hover{filter:brightness(1.1)}
       .mg-stats{justify-content:space-between;margin-bottom:10px;color:var(--muted-foreground,#777);font-size:12px}
+      article>div{flex:1;min-width:0}
+      article .mg-stats{margin-bottom:0;flex-wrap:wrap}
       .mg-stats b{color:var(--foreground,#18181b);font-variant-numeric:tabular-nums}
       .mg-stage{position:relative;margin:auto;width:min(100%,max(140px,100vh - 415px))}
       canvas{display:block;width:100%;border-radius:8px;--cell:12.5% 25%}
@@ -36,8 +44,8 @@ export function panel(root, close, games, data, save) {
       #mg-toggle{display:flex;gap:5px;align-items:center;width:100%;padding:7px 6px;margin-bottom:5px;
         font-size:12px;color:var(--muted-foreground,#71717a);font-variant-numeric:tabular-nums}
       #mg-toggle::after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
-        transform:rotate(45deg);margin:-3px 3px 0 4px}
-      #mg-toggle[aria-expanded=true]::after{transform:rotate(225deg);margin-top:3px}
+        transform:rotate(225deg);margin:3px 3px 0 4px}
+      #mg-toggle[aria-expanded=true]::after{transform:rotate(45deg);margin-top:-3px}
       #mg-mode{font-weight:600;color:var(--foreground,#18181b);margin-right:auto}
       #mg-settings{padding:4px 0 10px}
       #mg-themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -49,26 +57,34 @@ export function panel(root, close, games, data, save) {
       #mg-speed{flex:1;min-width:0;cursor:pointer;accent-color:var(--primary,#287acf);margin:0}
       ${themeStyles}
     </style>
-    <section role="dialog" aria-label="Mini Games">
-      <header>Mini Games<button id="mg-close" aria-label="关闭" title="关闭 (Esc)">×</button></header>
+    <section role="dialog" aria-labelledby="mg-title">
+      <header>
+        <span id="mg-title" data-label="title"></span>
+        <select id="mg-language">
+          <option value="auto" data-label="auto"></option>
+          <option value="zh" lang="zh">中文</option>
+          <option value="en" lang="en">English</option>
+        </select>
+        <button id="mg-close">×</button>
+      </header>
       <div id="mg-lobby"></div>
       <div id="mg-controls" hidden>
-        <div class="mg-stats"><b id="mg-name"></b><span>得分 <b id="mg-score">0</b></span><span>最高分 <b id="mg-best">0</b></span></div>
+        <div class="mg-stats"><b id="mg-name"></b><span><span data-label="score"></span> <b id="mg-score">0</b></span><span><span data-label="best"></span> <b id="mg-best">0</b></span></div>
         <div class="mg-stage">
-          <canvas id="mg-board" tabindex="0" width="400" height="400" aria-label="Snake 游戏区域"></canvas>
+          <canvas id="mg-board" tabindex="0" width="400" height="400"></canvas>
           <span id="mg-status" role="status"></span>
         </div>
       </div>
-      <p class="mg-hint" id="mg-hint">Enter / 空格 开始　·　Esc 关闭</p>
-      <div id="mg-levels" role="group" aria-label="难度"><button>简单</button><button>普通</button><button>困难</button></div>
-      <div id="mg-settings">
-        <div id="mg-themes" role="group" aria-label="视觉风格"></div>
-        <div class="mg-slider"><span>快</span><input id="mg-speed" type="range" aria-label="每格移动间隔" min="80" max="300" step="10"><span>慢</span></div>
+      <p class="mg-hint" id="mg-hint"></p>
+      <div id="mg-levels" role="group"><button></button><button></button><button></button></div>
+      <div id="mg-settings" hidden>
+        <div id="mg-themes" role="group"></div>
+        <div class="mg-slider"><span data-label="slow"></span><input id="mg-speed" type="range" dir="ltr" min="0" max="${slowest - fastest}" step="10"><span data-label="fast"></span></div>
       </div>
-      <button id="mg-toggle" aria-expanded="true" aria-controls="mg-settings" title="游戏设置">
+      <button id="mg-toggle" aria-expanded="false" aria-controls="mg-settings">
         <span id="mg-mode"></span><span id="mg-rate"></span>
       </button>
-      <div class="mg-actions"><button id="mg-action">开始游戏</button><button id="mg-restart" hidden>重新开始</button><button id="mg-exit" hidden>退出</button></div>
+      <div class="mg-actions"><button id="mg-action"></button><button id="mg-restart" data-label="restart" hidden></button><button id="mg-exit" data-label="exit" hidden></button></div>
     </section>`;
   const get = id => root.querySelector('#mg-' + id);
   get('close').onclick = close;
@@ -76,39 +92,74 @@ export function panel(root, close, games, data, save) {
   const levels = [...get('levels').children];
   const slider = get('speed');
   const canvas = get('board');
+  const language = get('language');
   let active;
 
+  language.onchange = () => {
+    changeLanguage(language.value);
+    (active ? canvas : get('action')).focus({ preventScroll: true });
+  };
+  function localize() {
+    const lang = root.host.lang;
+    const t = messages[lang];
+    language.value = data.language;
+    language.title = t.language;
+    language.setAttribute('aria-label', t.language);
+    for (const el of root.querySelectorAll('[data-label]')) el.textContent = t[el.dataset.label];
+    get('close').setAttribute('aria-label', t.close);
+    get('close').title = t.close + ' (Esc)';
+    get('toggle').title = t.options;
+    get('levels').setAttribute('aria-label', t.difficulty);
+    get('themes').setAttribute('aria-label', t.style);
+    slider.setAttribute('aria-label', t.speed);
+    canvas.setAttribute('aria-label', t.board);
+    levels.forEach((btn, i) => { btn.textContent = t.levels[i]; });
+    for (const btn of get('themes').children) {
+      btn.title = themes[btn.value][lang];
+      btn.lastElementChild.textContent = btn.title;
+    }
+    if (active) active.localize();
+    else {
+      get('action').textContent = t.start;
+      get('hint').textContent = t.lobbyHint;
+    }
+    refresh();
+  }
   function expand(open) {
     get('settings').hidden = !open;
     get('toggle').setAttribute('aria-expanded', open);
   }
   get('toggle').onclick = () => expand(get('settings').hidden);
   function refresh() {
+    const lang = root.host.lang;
+    const t = messages[lang];
     levels.forEach((btn, index) => btn.setAttribute('aria-pressed', index === data.difficulty));
-    slider.value = data.interval;
-    const mode = levels[data.difficulty]?.textContent ?? '自定义';
-    get('mode').textContent = '设置 · ' + themes[data.theme].name + ' / ' + mode;
-    get('rate').textContent = data.interval + ' ms/格 · ' + Number((1000 / data.interval).toFixed(2)) + ' 格/秒';
+    slider.value = slowest - data.interval;
+    const mode = t.levels[data.difficulty] ?? t.custom;
+    get('mode').textContent = t.settings + ' · ' + themes[data.theme][lang] + ' / ' + mode;
+    get('rate').textContent = data.interval + ' ' + t.interval + ' · ' + Number((1000 / data.interval).toFixed(2)) + ' ' + t.rate;
     slider.setAttribute('aria-valuetext', get('rate').textContent);
-    canvas.dataset.theme = data.theme;
+    if (canvas.dataset.theme !== data.theme) {
+      canvas.dataset.theme = data.theme;
+      games.forEach((game, i) => game.icon(get('lobby').children[i].querySelector('canvas'), data.theme));
+    }
     for (const btn of get('themes').children) btn.setAttribute('aria-pressed', btn.value === data.theme);
   }
   levels.forEach((btn, index) => {
     btn.onclick = () => { save({ difficulty: index }); refresh(); };
   });
-  slider.oninput = () => { save({ difficulty: 'custom', interval: slider.valueAsNumber }); refresh(); };
+  slider.oninput = () => { save({ difficulty: 'custom', interval: slowest - slider.valueAsNumber }); refresh(); };
   slider.onpointerup = () => (active ? canvas : get('action')).focus({ preventScroll: true });
-  for (const [id, theme] of Object.entries(themes)) {
+  for (const id of Object.keys(themes)) {
     const button = document.createElement('button');
     button.value = id;
-    button.title = theme.title + ' · ' + theme.name;
     const preview = document.createElement('canvas');
     preview.width = 160;
     preview.height = 80;
     preview.dataset.theme = id;
     preview.setAttribute('aria-hidden', 'true');
     drawBoard(preview, { size: 8, body: [12,11,10,18,19,20], food: 14, heading: 1 }, id);
-    button.append(preview, theme.name);
+    button.append(preview, document.createElement('span'));
     button.onclick = () => {
       save({ theme: id });
       refresh();
@@ -116,24 +167,34 @@ export function panel(root, close, games, data, save) {
     };
     get('themes').append(button);
   }
-  refresh();
   shortcuts(root, () => active, get('action'), close, abort.signal);
   for (const game of games) {
     const card = document.createElement('article');
-    card.innerHTML = game.icon + '<div><b></b><p></p></div>';
-    card.querySelector('b').textContent = game.name;
-    card.querySelector('p').textContent = game.description;
+    card.innerHTML = '<canvas width="112" height="112" aria-hidden="true"></canvas><div><div class="mg-stats"><b></b></div><p></p></div>';
+    card.querySelector('b').dataset.label = game.id;
+    if (game.id === 'snake') {
+      const best = document.createElement('span');
+      best.innerHTML = '<span data-label="record"></span> <b id="mg-lobby-best"></b>';
+      best.querySelector('b').textContent = data.best;
+      card.querySelector('.mg-stats').append(best);
+    }
+    card.querySelector('p').dataset.label = 'description';
     get('lobby').append(card);
     const start = () => {
       get('lobby').hidden = true;
       get('controls').hidden = get('exit').hidden = false;
-      get('name').textContent = game.name;
+      get('name').dataset.label = game.id;
+      get('name').textContent = messages[root.host.lang][game.id];
       expand(false);
       active = game.initialize(root, data, save, close);
     };
     card.onclick = start;
     if (card === get('lobby').firstElementChild) get('action').onclick = start;
   }
+  localize();
   get('action').focus({ preventScroll: true });
-  return () => { abort.abort(); active?.destroy(); root.replaceChildren(); };
+  return {
+    localize,
+    destroy() { abort.abort(); active?.destroy(); root.replaceChildren(); }
+  };
 }

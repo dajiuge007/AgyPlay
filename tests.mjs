@@ -1,28 +1,71 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { snake } from './snake.mjs';
+import { registerSnake, snake } from './snake.mjs';
 import { selectPages, connect } from './cdp.mjs';
 import { defaults, mergeSettings, script } from './runtime.mjs';
 import { movementClock, presets } from './speed.mjs';
 import { shortcuts } from './shortcuts.mjs';
 import { themes, drawBoard } from './themes.mjs';
+import { messages, resolveLanguage } from './i18n.mjs';
+
+test('auto follows Antigravity before system preferences and honors manual overrides', () => {
+  const doc = { documentElement: { lang: 'en' }, querySelector: () => ({ textContent: 'Settings' }) };
+  assert.equal(resolveLanguage('auto', doc, 'zh-CN'), 'en');
+  assert.equal(resolveLanguage('zh', doc, 'en'), 'zh');
+  doc.documentElement.lang = 'zh-Hans';
+  assert.equal(resolveLanguage('auto', doc, 'en-US'), 'zh');
+  assert.equal(resolveLanguage('en', doc, 'zh-CN'), 'en');
+  doc.documentElement.lang = 'en';
+  doc.querySelector = () => ({ textContent: '设置' });
+  assert.equal(resolveLanguage('auto', doc, 'en-US'), 'zh');
+  doc.documentElement.lang = '';
+  doc.querySelector = () => null;
+  assert.equal(resolveLanguage('auto', doc, 'zh-CN'), 'zh');
+  assert.equal(resolveLanguage('auto', doc, 'fr'), 'en');
+});
+
+test('both languages cover the same UI, games, themes and difficulty presets', () => {
+  assert.deepEqual(Object.keys(messages.zh).sort(), Object.keys(messages.en).sort());
+  const game = registerSnake(snake, null);
+  for (const lang of ['en', 'zh']) {
+    const t = messages[lang];
+    assert.ok(t.board.startsWith(t[game.id]));
+    assert.equal(t.levels.length, presets.length);
+    for (const label of [...Object.values(t).flat(), ...Object.values(themes).map(theme => theme[lang])]) {
+      assert.ok(label.trim());
+      if (lang === 'en') assert.doesNotMatch(label, /[\u4e00-\u9fff]/);
+    }
+  }
+});
+
+test('language choices persist independently of scores, speed and theme', () => {
+  const saved = { best: 120, difficulty: 'custom', interval: 170, theme: 'neon' };
+  const settings = mergeSettings({ ...defaults }, saved);
+  assert.equal(settings.language, 'auto');
+  for (const language of ['en', 'zh', 'auto']) {
+    mergeSettings(settings, { language });
+    mergeSettings(settings, { language: 'invalid' });
+    const loaded = mergeSettings({ ...defaults }, JSON.parse(JSON.stringify(settings)));
+    assert.deepEqual(loaded, { ...saved, language });
+  }
+});
 
 test('settings accept only valid game data, best score cannot regress', () => {
   const data = { ...defaults };
   mergeSettings(data, { best: 30, difficulty: 2, unrelated: 'ignored' });
   for (const best of [20, 31, 5000, '40', null]) mergeSettings(data, { best, difficulty: -1 });
-  assert.deepEqual(data, { best: 30, difficulty: 2, interval: 160, theme: 'classic' });
+  assert.deepEqual(data, { ...defaults, best: 30, difficulty: 2, interval: 160 });
 });
 
 test('old score files, presets, custom values and settings round trip', () => {
-  assert.deepEqual(defaults, { best: 0, difficulty: 1, interval: 200, theme: 'classic' });
+  assert.deepEqual(defaults, { best: 0, difficulty: 1, interval: 200, theme: 'pixel', language: 'auto' });
   const data = mergeSettings({ ...defaults }, { best: 80, difficulty: 1 });
   assert.deepEqual(data, { ...defaults, best: 80 });
   for (const theme of Object.keys(themes)) {
     for (let interval = 80; interval <= 300; interval += 10) {
       mergeSettings(data, { difficulty: 'custom', interval, theme });
       assert.deepEqual(mergeSettings({ ...defaults }, JSON.parse(JSON.stringify(data))),
-        { best: 80, difficulty: 'custom', interval, theme });
+        { ...defaults, best: 80, difficulty: 'custom', interval, theme });
     }
   }
   for (const interval of [79, 85, 310, '200', null]) {
