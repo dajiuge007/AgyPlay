@@ -71,8 +71,8 @@ export function mount(panel, games, data, save) {
     const top = anchor.getBoundingClientRect().top;
     const width = Math.min(370, innerWidth - 24);
     const left = Math.max(12, Math.min(a.right + 6, innerWidth - width - 12));
-    popup.style.cssText = 'position:fixed;z-index:2147483645;overflow:auto;border-radius:20px;border:1px solid var(--border,#ddd);box-shadow:0 14px 44px #0002,0 2px 6px #0001;width:' + width +
-      'px;left:' + left + 'px;bottom:' + (innerHeight - top + 10) + 'px;--mg-space:' + Math.max(0, top - 22) + 'px;max-height:var(--mg-space)';
+    popup.style.cssText = 'position:fixed;z-index:2147483645;overflow:auto;border-radius:var(--mg-frame-radius);border:1px solid var(--mg-frame-color);box-shadow:var(--mg-frame-shadow);--mg-width:var(--mg-wide,' + width +
+      'px);width:var(--mg-width);left:min(' + left + 'px,100vw - var(--mg-width) - 12px);bottom:' + (innerHeight - top + 10) + 'px;--mg-space:' + Math.max(0, top - 22) + 'px;max-height:var(--mg-space)';
   }
   function toggle() {
     if (view) return close();
@@ -157,11 +157,17 @@ export function mount(panel, games, data, save) {
     entry.remove();
     delete window[key];
   }
-  function heartbeat(best, language) {
+  function heartbeat(best, language, scores) {
     syncLanguage(language);
     if (best > data.best) {
       data.best = best;
-      for (const label of root.querySelectorAll('#mg-best, #mg-lobby-best')) label.textContent = best;
+      const record = root.querySelector('#mg-lobby-best');
+      if (record) record.textContent = best;
+      if (view?.selected.id === 'snake') root.querySelector('#mg-best').textContent = best;
+    }
+    if (scores) {
+      if (view) view.updateScores(scores);
+      else for (const [id, game] of Object.entries(data.games)) game.best = Math.max(game.best, scores[id] ?? 0);
     }
     clearTimeout(lease);
     lease = setTimeout(() => { stop(); delete window.__ptmodMiniSave; }, 30000);

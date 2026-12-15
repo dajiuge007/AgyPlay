@@ -1,7 +1,10 @@
 import { mount } from './mount.mjs';
 import { panel } from './panel.mjs';
 import { play } from './play.mjs';
-import { registerSnake, snake } from './snake.mjs';
+import { registry, gameDefaults } from './registry.mjs';
+import { gameManager } from './manager.mjs';
+import { arcade } from './arcade.mjs';
+import { surface } from './art.mjs';
 import { presets, movementClock, moveInterval } from './speed.mjs';
 import { themes, themeStyles, drawBoard } from './themes.mjs';
 import { shortcuts } from './shortcuts.mjs';
@@ -25,7 +28,28 @@ export function mergeSettings(current, change) {
   return current;
 }
 
-export function script(settings) {
+export function mergeSuite(data, change) {
+  const id = change?.id ?? 'snake';
+  if (id === 'snake') return mergeSettings(data, change);
+  if (typeof id !== 'string' || !Object.hasOwn(data.games, id)) return data;
+  const target = data.games[id];
+  const { best, difficulty, theme } = change;
+  if (Number.isSafeInteger(best) && best > target.best && best <= 2147483647) target.best = best;
+  if ('difficulty' in target && Number.isInteger(difficulty) && difficulty >= 0 && difficulty <= 2) target.difficulty = difficulty;
+  if (typeof theme === 'string' && Object.hasOwn(themes, theme)) target.theme = theme;
+  return data;
+}
+
+export function loadSuite(settings) {
+  if (typeof settings === 'string') {
+    try { settings = JSON.parse(settings); } catch { settings = null; }
+  }
+  const data = mergeSettings({ ...defaults, games: structuredClone(gameDefaults) }, settings);
+  for (const id of Object.keys(data.games)) mergeSuite(data, { ...settings?.games?.[id], id });
+  return data;
+}
+
+export function script(settings, mountPanel = mount) {
   return `(() => {
     if (!document.body || !document.querySelector('[data-testid="agent-input-box"], .surface-composer-card, [data-testid="new-conversation-button"]')) return 'waiting';
     const presets = ${JSON.stringify(presets)};
@@ -37,12 +61,17 @@ export function script(settings) {
     const shortcuts = ${shortcuts};
     const messages = ${JSON.stringify(messages)};
     const resolveLanguage = ${resolveLanguage};
-    const data = ${JSON.stringify(mergeSettings({ ...defaults }, settings))};
+    const data = ${JSON.stringify(loadSuite(settings))};
+    const mergeSettings = ${mergeSettings};
     const save = patch => {
-      (${mergeSettings})(data, patch);
+      (${mergeSuite})(data, patch);
       window.__ptmodMiniSave?.(JSON.stringify(patch));
     };
-    const games = [(${registerSnake})(${snake}, ${play})];
-    return (${mount})(${panel}, games, data, save);
+    const panel = ${panel};
+    const play = ${play};
+    const arcade = ${arcade};
+    const surface = ${surface};
+    const games = [${registry.map(([factory, model]) => `(${factory})(${model}, play, arcade)`).join(',')}];
+    return (${mountPanel})(${gameManager}, games, data, save);
   })()`;
 }

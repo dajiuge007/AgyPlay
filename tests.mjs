@@ -265,3 +265,294 @@ test('only local Antigravity main windows on the verified debugger qualify', asy
   }
   await assert.rejects(connect({ endpoint:'ws://example.com/', origin:'http://127.0.0.1:4321' }));
 });
+
+import { cascade } from './cascade.mjs';
+
+test('blocks: seven bag, boundaries, kicks, rotations, hold gate and drop scoring', () => {
+  const game = cascade({}, () => .999);
+  game.start();
+  const ids = [];
+  for (let i=0; i<14; i++) {
+    ids.push(game.current.id);
+    game.move(' ');
+    game.board.fill(0);
+  }
+  assert.equal(new Set(ids.slice(0,7)).size, 7);
+  assert.equal(new Set(ids.slice(7)).size, 7);
+  const {id,next} = {id:game.current.id,next:game.next};
+  assert.ok(game.move('c'));
+  assert.equal(game.held,id);
+  assert.equal(game.current.id,next);
+  assert.equal(game.move('Shift'),false);
+  assert.ok(game.move('ArrowDown'));
+  const before=game.current;
+  assert.ok(game.move('x'));
+  assert.ok(game.move('z'));
+  assert.deepEqual(game.current,before);
+  while(game.move('ArrowLeft')) {}
+  const left = game.current.x;
+  assert.ok(game.move('ArrowRight'));
+  assert.equal(game.current.x,left+1);
+  const points=game.score;
+  game.move(' ');
+  assert.ok(game.score>points);
+  assert.equal(game.board.filter(Boolean).length,4);
+  assert.ok(game.move('Shift'));
+  assert.equal(game.current.id,id);
+  game.pause();
+  const paused=game.current;
+  game.tick();
+  assert.equal(game.move(' '),false);
+  assert.deepEqual(game.current,paused);
+  game.resume();
+  for(let i=0;i<30&&game.state==='playing';i++) game.move(' ');
+  assert.equal(game.state,'gameover');
+});
+
+test('blocks: one to four rows, combo, speed, cascade and lock collision', () => {
+  for(const count of [1,2,3,4]){
+    let n=0;
+    const game=cascade({difficulty:1},()=>++n===7?0:.999);
+    game.start();
+    assert.equal(game.current.id,0);
+    game.move('x');
+    const x=game.cells(0,game.current.turn,game.current.x)[0][0];
+    for(let y=20-count;y<20;y++){
+      game.board.fill(1,y*10,y*10+10);
+      game.board[y*10+x]=0;
+    }
+    const drop=game.ghost-game.current.y;
+    game.move(' ');
+    assert.equal(game.lines,count);
+    assert.equal(game.combo,1);
+    assert.equal(game.score,[0,100,300,500,800][count]+drop*2);
+    assert.equal(game.board.filter(Boolean).length,4-count);
+    const delay=game.delay;
+    for(let i=0;i<3;i++){
+      game.board.fill(0);
+      game.board.fill(2,160);
+      game.move(' ');
+    }
+    assert.equal(game.combo,4);
+    assert.equal(game.level,2);
+    assert.ok(game.delay<delay);
+    game.move(' ');
+    assert.equal(game.combo,0);
+  }
+  const game=cascade({},()=>0);
+  game.start();
+  game.board.fill(1,190);
+  for(let x=0;x<10;x++)game.board[150+x+(x%2)*10]=1;
+  game.move(' ');
+  assert.equal(game.depth,2);
+  assert.equal(game.lines,2);
+  assert.equal(game.board.filter(Boolean).length,4);
+});
+
+import { mergeGrid } from './merge.mjs';
+
+test('double up: two initial tiles, four directions, single merge and undo', () => {
+  for(const [key,ix] of [['a',[0,1,2,3]],['ArrowRight',[3,2,1,0]],['w',[0,4,8,12]],['ArrowDown',[12,8,4,0]]]){
+    const g=mergeGrid({},()=>0);
+    g.start();
+    assert.equal(g.board.filter(Boolean).length,2);
+    g.board.fill(0);
+    ix.forEach(i=>g.board[i]=2);
+    const before=g.board.slice();
+    assert.ok(g.move(key));
+    assert.equal(g.board[ix[0]],4);
+    assert.equal(g.board[ix[1]],4);
+    assert.equal(g.board.filter(Boolean).length,3);
+    assert.equal(g.score,8);
+    assert.ok(g.undo());
+    assert.deepEqual(g.board,before);
+    assert.equal(g.score,0);
+    assert.equal(g.undo(),false);
+  }
+});
+test('double up: no spawn on invalid moves, victory continuation and dead end', () => {
+  const g=mergeGrid({},()=>0);
+  g.start();
+  g.board.fill(0);g.board[0]=4;
+  const before=g.board.slice();
+  assert.equal(g.move('a'),false);
+  assert.deepEqual(g.board,before);
+  g.board[0]=g.board[1]=1024;
+  g.move('a');
+  assert.ok(g.victory);
+  assert.equal(g.state,'paused');
+  assert.equal(g.score,2048);
+  g.resume();g.move('d');
+  assert.equal(g.state,'playing');
+  assert.equal(g.victory,false);
+  g.board.splice(0,16,4,4,2,4, 4,8,16,8, 2,4,2,4, 4,2,4,2);
+  g.move('a');
+  assert.equal(g.state,'gameover');
+  assert.ok(g.undo());
+  assert.equal(g.state,'playing');
+  assert.equal(g.score,2048);
+});
+
+import { minefield } from './mines.mjs';
+
+test('mines: lazy planting, safe first ring and exact numbers on all boards', () => {
+  for(const [difficulty,[width,height,count]] of [[9,9,10],[16,16,40],[30,16,99]].entries()){
+    for(const first of [0,width*height-1,Math.floor(height/2)*width+4]){
+      const g=minefield({difficulty},()=>.479);
+      g.start();
+      assert.deepEqual([g.width,g.height,g.count],[width,height,count]);
+      assert.ok(g.values.every(n=>n===0));
+      assert.ok(g.mark(first));
+      assert.equal(g.reveal(first),false);
+      assert.ok(g.mark(first));
+      assert.ok(g.reveal(first));
+      assert.equal(g.values[first],0);
+      assert.ok(g.open.size>=4);
+      const bombs=[];
+      g.values.forEach((v,i)=>{if(v<0)bombs.push(i);});
+      assert.equal(bombs.length,count);
+      g.values.forEach((v,i)=>{
+        if(v<0)return;
+        const nearby=bombs.filter(j=>Math.abs(j%width-i%width)<=1&&Math.abs(Math.floor(i/width)-Math.floor(j/width))<=1);
+        assert.equal(v,nearby.length);
+      });
+      for(let i=0;i<g.values.length;i++)if(g.values[i]>=0)g.reveal(i);
+      assert.equal(g.state,'gameover');
+      assert.equal(g.won,true);
+      assert.equal(g.open.size,width*height-count);
+    }
+  }
+});
+test('mines: elapsed play time excludes pause, flag prevents reveal, loss stops the clock', () => {
+  let now=0;
+  const g=minefield({difficulty:1},()=>.431,()=>now);
+  g.start();
+  now=5000;assert.equal(g.seconds,0);
+  g.reveal(8);
+  now+=2300;assert.equal(g.seconds,2);
+  g.pause();now+=7000;
+  assert.equal(g.seconds,2);
+  g.resume();now+=800;
+  const bomb=g.values.indexOf(-1);
+  g.mark(bomb);assert.equal(g.reveal(bomb),false);
+  g.mark(bomb);g.reveal(bomb);
+  assert.equal(g.hit,bomb);
+  assert.equal(g.won,false);
+  assert.equal(g.state,'gameover');
+  now+=8000;assert.equal(g.seconds,3);
+});
+
+import { registry } from './registry.mjs';
+import { loadSuite, mergeSuite } from './runtime.mjs';
+
+test('registry: four distinct games have translated cards and serializable initializers', () => {
+  const ids=new Set();
+  for (const [register,model] of registry) {
+    const game=register(model);
+    assert.ok(!ids.has(game.id));
+    ids.add(game.id);
+    for(const lang of ['zh','en']){
+      assert.ok(messages[lang][game.name] && messages[lang][game.description]);
+      if(game.hint)assert.ok(messages[lang][game.hint]);
+    }
+    assert.equal(typeof game.icon,'function');
+    assert.equal(typeof game.initialize,'function');
+  }
+  assert.deepEqual([...ids],['snake','cascade','merge','mines']);
+  assert.doesNotThrow(()=>new Function(script(loadSuite())));
+});
+
+test('suite: old save, simultaneous records, independent preferences, corrupted JSON', () => {
+  const old={...defaults,best:120,interval:170,difficulty:'custom',autoSpeed:true,theme:'minimal',language:'en'};
+  const data=loadSuite(JSON.stringify(old));
+  for(const [id,best,difficulty,theme] of [['merge',2048,2,'classic'],['mines',420,2,'neon'],['cascade',810,0,'pixel']]){
+    mergeSuite(data,{id,best,difficulty,theme});
+    for(const n of [0,1,3.3,-1,'123456',1e30])mergeSuite(data,{id,best:n,theme:'__proto__',difficulty:10});
+    assert.equal(data.games[id].best,best);
+    assert.equal(data.games[id].theme,theme);
+    assert.equal(data.games[id].difficulty,id==='merge'?undefined:difficulty);
+  }
+  for(const id of ['toString','__proto__','constructor','invalid'])mergeSuite(data,{id,best:3900});
+  const reloaded=loadSuite(JSON.stringify(data));
+  assert.deepEqual(reloaded,data);
+  const {games,...legacy}=reloaded;
+  assert.deepEqual(legacy,old);
+  assert.deepEqual(loadSuite('{"broken'),loadSuite());
+  assert.deepEqual(loadSuite({games:{merge:{best:-1,theme:123},mines:null}}),loadSuite());
+  mergeSuite(reloaded,{id:'snake',best:130});
+  assert.equal(reloaded.best,130);
+  assert.deepEqual(games,data.games);
+});
+
+test('blocks: all seven rotations stay inside walls and avoid occupied cells', () => {
+  for(let piece=0;piece<7;piece++){
+    let n=0;
+    const g=cascade({},()=>++n===7?(piece+.1)/7:.999);
+    g.start();
+    assert.equal(g.current.id,piece);
+    for(let j=0;j<5;j++)g.tick();
+    for(const edge of ['ArrowLeft','ArrowRight']){
+      while(g.move(edge)) {}
+      for(const key of ['x','ArrowUp','z','z']){
+        assert.equal(g.move(key),true);
+        const p=g.current;
+        for(const [x,y] of g.cells(p.id,p.turn,p.x,p.y))assert.ok(x>=0&&x<10&&y>=0&&y<20&&!g.board[y*10+x]);
+      }
+    }
+    const p=g.current;
+    g.board.fill(1);
+    for(const [x,y] of g.cells(p.id,p.turn,p.x,p.y))g.board[y*10+x]=0;
+    assert.equal(g.move('ArrowLeft'),false);
+    if(piece!==1)assert.equal(g.move('z'),false);
+  }
+  assert.deepEqual([0,1,2].map(difficulty=>cascade({difficulty}).delay),[900,700,500]);
+});
+
+test('double up: merging two 2s before a 4 cannot merge them twice', () => {
+  const g=mergeGrid({},()=>.97);
+  g.start();
+  g.board.fill(0);
+  g.board.splice(0,4,2,2,4,0);
+  g.move('a');
+  assert.deepEqual(g.board.slice(0,4),[4,4,0,0]);
+  assert.equal(g.score,4);
+  const before=g.board.slice();
+  g.pause();assert.equal(g.move('d'),false);
+  assert.deepEqual(g.board,before);
+});
+
+test('panel routes only current game keys, protects native fields and releases listener', () => {
+  const abort = new AbortController();
+  let handler, selected = 0, exits = 0;
+  const calls = [];
+  const root = {addEventListener(type, fn, {signal}) {
+    handler = fn;
+    signal.addEventListener('abort', () => {handler = null;});
+  }};
+  let active;
+  const session = id => ({state:'playing', key(k,repeat) {
+    calls.push([id,k,repeat]);
+    return k !== 'q';
+  }});
+  shortcuts(root, () => active, {}, () => exits++, abort.signal, {navigate:n => selected+=n});
+  function send(key, props = {}) {
+    let prevented = false;
+    handler?.({key, target:{closest:()=>null}, repeat:false, preventDefault(){prevented=true;}, stopPropagation(){}, ...props});
+    return prevented;
+  }
+  assert.ok(send('ArrowDown'));
+  assert.equal(selected,1);
+  active=session('cascade');
+  assert.ok(send('ArrowLeft',{repeat:true}));
+  assert.equal(send('q'),false);
+  active=session('merge');
+  assert.ok(send('u'));
+  assert.equal(send('Enter',{target:{closest:()=>true}}),false);
+  assert.equal(send('Enter',{isComposing:true}),false);
+  assert.equal(send('u',{ctrlKey:true}),false);
+  assert.ok(send('Escape'));
+  abort.abort();
+  assert.equal(send('Escape'),false);
+  assert.equal(exits,1);
+  assert.deepEqual(calls,[['cascade','ArrowLeft',true],['cascade','q',false],['merge','u',false]]);
+});

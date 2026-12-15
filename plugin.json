@@ -1,7 +1,7 @@
 {
   "name": "agy-powertools-mods-mini-games",
   "displayName": "Antigravity Mini Games",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "author": "AgyPlay",
-  "description": "Play Snake in a local, isolated panel beside the Antigravity model picker."
+  "description": "Snake, Tidal Blocks, Merge 2048 and Minesweeper in one local Antigravity panel."
 }

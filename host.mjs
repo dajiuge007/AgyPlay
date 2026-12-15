@@ -6,14 +6,14 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, lstatSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { connect, discover } from './cdp.mjs';
-import { defaults, mergeSettings, script } from './runtime.mjs';
+import { loadSuite, mergeSuite, script } from './runtime.mjs';
 
 const id = 'agy-powertools-mods-mini-games';
 const directory = join(homedir(), '.gemini', 'antigravity', 'plugin_data', id);
 const file = join(directory, 'snake.json');
 const pipe = '\\\\.\\pipe\\' + id + '-' + createHash('sha256').update(directory).digest('hex').slice(0, 16);
 const log = message => console.log(new Date().toLocaleTimeString(), message);
-const data = { ...defaults };
+let data = loadSuite();
 
 function checkStorage() {
   for (const path of [directory, file]) {
@@ -24,15 +24,21 @@ function checkStorage() {
   }
 }
 
-function save(change) {
-  const previous = JSON.stringify(data);
-  mergeSettings(data, change);
-  if (previous === JSON.stringify(data)) return;
+let pendingWrite;
+function flush() {
+  clearTimeout(pendingWrite);
+  pendingWrite = null;
   try {
     checkStorage();
     mkdirSync(directory, { recursive: true });
     writeFileSync(file, JSON.stringify(data) + '\n', { mode: 0o600 });
   } catch { log('Unable to write snake.json. Check the plugin data directory.'); }
+}
+
+function save(change) {
+  const previous = JSON.stringify(data);
+  mergeSuite(data, change);
+  if (!pendingWrite && previous !== JSON.stringify(data)) pendingWrite = setTimeout(flush, 300);
 }
 
 async function start() {
@@ -60,7 +66,7 @@ async function start() {
   process.on('SIGTERM', stop);
   try {
     checkStorage();
-    mergeSettings(data, JSON.parse(readFileSync(file, 'utf8')));
+    data = loadSuite(readFileSync(file, 'utf8'));
   } catch (e) { if (e.code !== 'ENOENT') log('Cannot load snake.json. Using defaults.'); }
   let status;
   async function remove(endpoint) {
@@ -86,7 +92,8 @@ async function start() {
         try {
           let state;
           if (client && client.origin === page.origin) {
-            state = await client.evaluate('typeof window.__ptmodMiniSave === "function" && window.__ptmodMiniGames?.heartbeat(' + data.best + ',' + JSON.stringify(data.language) + ')');
+            const scores = Object.fromEntries(Object.entries(data.games).map(([id, game]) => [id, game.best]));
+            state = await client.evaluate('typeof window.__ptmodMiniSave === "function" && window.__ptmodMiniGames?.heartbeat(' + data.best + ',' + JSON.stringify(data.language) + ',' + JSON.stringify(scores) + ')');
           }
           if (!state) {
             await remove(key);
@@ -110,6 +117,7 @@ async function start() {
     await delay(2500, undefined, { signal: shutdown.signal }).catch(() => {});
   }
   await Promise.all([...clients.keys()].map(remove));
+  if (pendingWrite) flush();
   stopRequest?.end('stopped');
   server.close();
   log('Mini Games stopped.');

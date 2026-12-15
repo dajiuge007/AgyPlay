@@ -2,7 +2,7 @@ import { drawBoard } from './themes.mjs';
 
 export function registerSnake(snake, play) {
   return {
-    id: 'snake',
+    id: 'snake', name: 'snake', description: 'description', levels: true, speed: true,
     icon(canvas, theme) {
       canvas.dataset.theme = theme;
       canvas.style.setProperty('--cell', 'calc(100% / 7) calc(100% / 7)');
@@ -10,7 +10,7 @@ export function registerSnake(snake, play) {
         size: 7, body: [10,9,8,15,22,23,24,25,26,33,40,39,38,37,36], food: 12, heading: 1
       }, theme);
     },
-    initialize: (root, data, save, exit, showRate) => play(root, snake(), data, save, exit, showRate)
+    initialize: (root, data, save, exit, showRate, showOptions) => play(root, snake(), data, save, exit, showRate, showOptions)
   };
 }
 

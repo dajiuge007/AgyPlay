@@ -1,10 +1,11 @@
-export function shortcuts(root, current, action, close, signal) {
+export function shortcuts(root, current, action, close, signal, manager) {
   root.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
     const key = event.key;
     const game = current();
     const state = game?.state ?? 'idle';
     if (key === 'Escape') {
+      if (event.target.matches?.('select:open')) return;
       event.preventDefault();
       event.stopPropagation();
       if (!event.repeat) close();
@@ -12,6 +13,26 @@ export function shortcuts(root, current, action, close, signal) {
     }
     if (event.target.isContentEditable ||
         event.target.closest('input,textarea,select,[role="textbox"],[role="searchbox"]')) return;
+    if (manager) {
+      if (!game && ['ArrowUp','ArrowDown'].includes(key)) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) manager.navigate(key === 'ArrowDown' ? 1 : -1);
+        return;
+      }
+      if ((key === 'Enter' || key === ' ') && event.target.closest('#mg-home,#mg-pause,#mg-undo,#mg-exit,#mg-close,#mg-restart')) {
+        event.stopPropagation();
+        if (event.repeat) event.preventDefault();
+        return;
+      }
+      if (game?.key) {
+        if (game.key(key, event.repeat)) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        return;
+      }
+    }
 
     const enter = key === 'Enter';
     const space = key === ' ' || event.code === 'Space';

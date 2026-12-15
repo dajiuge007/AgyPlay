@@ -3,7 +3,9 @@ import { shortcuts } from './shortcuts.mjs';
 import { messages } from './i18n.mjs';
 import { moveInterval } from './speed.mjs';
 
-export function panel(root, close, games, data, save, changeLanguage) {
+export function panel(root, manager, games, suite, changeLanguage) {
+  const { save, close } = manager;
+  let data = manager.settings(manager.selected);
   const slowest = 300, fastest = 80;
   root.innerHTML = `
     <style>
@@ -16,8 +18,8 @@ export function panel(root, close, games, data, save, changeLanguage) {
         color:var(--foreground,#18181b);background:var(--secondary,#eee);border:0;border-radius:8px;
         padding:5px 6px;cursor:pointer}
       #mg-language option{background:var(--card,#fff);color:var(--foreground,#18181b)}
-      article{background:var(--secondary,#f4f5f7);border-radius:14px;padding:14px;cursor:pointer}
-      article canvas{width:54px;height:54px;flex:none;border-radius:14px}
+      article{background:var(--secondary,#f4f5f7);border-radius:14px;padding:10px 11px;gap:10px;cursor:pointer}
+      article canvas{width:44px;height:44px;flex:none;border-radius:14px}
       b{font-size:16px}
       p{margin:3px 0 0;font-size:13px;color:var(--muted-foreground,#777)}
       button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:10px;background:transparent}
@@ -33,12 +35,15 @@ export function panel(root, close, games, data, save, changeLanguage) {
       #mg-action:hover{filter:brightness(1.1)}
       .mg-stats{justify-content:space-between;margin-bottom:10px;color:var(--muted-foreground,#777);font-size:12px}
       article>div{flex:1;min-width:0}
-      article .mg-stats{margin-bottom:0;flex-wrap:wrap}
+      article .mg-stats{margin-bottom:0;flex-wrap:wrap;gap:3px}
       .mg-stats b{color:var(--foreground,#18181b);font-variant-numeric:tabular-nums}
       section:has(#mg-controls:not([hidden])){padding:0 6px 6px}
-      section:has(#mg-controls:not([hidden]))> :not(#mg-controls){display:none}
-      #mg-controls{width:min(100%,max(180px,calc(var(--mg-space) - 48px)));margin:auto;user-select:none}
-      #mg-controls .mg-stats{height:40px;margin:0;padding:0 8px;font-size:13px}
+      section:has(#mg-controls:not([hidden]))> :is(header,#mg-lobby,#mg-hint),
+      #mg-controls:not([hidden],.show-options)~ :is(#mg-levels,#mg-toggle){display:none}
+      #mg-controls{width:min(100%,max(180px,calc(var(--mg-space) - 48px - var(--mg-options,0px))));margin:auto;user-select:none}
+      #mg-controls.show-options{--mg-options:88px}
+      #mg-controls.show-options:has(~ #mg-settings:not([hidden])){--mg-options:230px}
+      #mg-controls .mg-stats{height:40px;margin:0;padding:0 3px;font-size:13px}
       #mg-controls .mg-stats>span{display:flex;align-items:center;gap:6px}
       #mg-auto-badge{padding:3px;border-radius:50%;
         color:#facc15;background:color-mix(in srgb,var(--primary,#287acf) 11%,transparent)}
@@ -71,14 +76,48 @@ export function panel(root, close, games, data, save, changeLanguage) {
         background:color-mix(in srgb,var(--primary,#287acf) 9%,transparent);font-weight:600}
       #mg-themes canvas{margin-bottom:3px;pointer-events:none}
       .mg-slider{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted-foreground,#71717a);margin-top:10px}
-      #mg-speed{flex:1;min-width:0;cursor:pointer;accent-color:var(--primary,#287acf);margin:0}
+      #mg-speed,#mg-auto{--outline:color-mix(in srgb,var(--edge) 60%,var(--foreground,#151821))}
+      #mg-speed{appearance:none;flex:1;min-width:0;height:16px;cursor:pointer;background:transparent;margin:0}
+      #mg-speed::-webkit-slider-runnable-track{height:8px;border-radius:var(--radius);
+        background:linear-gradient(to right,var(--accent) var(--fill),var(--rail) var(--fill));
+        box-shadow:inset 0 0 0 1px var(--outline)}
+      #mg-speed::-webkit-slider-thumb{appearance:none;width:16px;height:16px;margin-top:-4px;
+        border:2px solid var(--edge);border-radius:var(--radius);background:var(--thumb,var(--accent));
+        box-shadow:var(--thumb-shadow,0 1px 3px #0003)}
+      #mg-speed:focus-visible,#mg-auto:focus-visible{outline:2px solid var(--foreground,#151821);outline-offset:2px}
       .mg-auto{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer}
       #mg-base{margin-left:auto;color:var(--muted-foreground,#71717a);font-size:12px}
       #mg-auto{appearance:none;flex:none;width:32px;height:18px;margin:0;padding:3px;cursor:pointer;
-        border-radius:10px;background:var(--muted-foreground,#777)}
-      #mg-auto::before{content:'';display:block;width:12px;height:12px;border-radius:50%;background:white}
-      #mg-auto:checked{background:var(--primary,#287acf)}
-      #mg-auto:checked::before{transform:translateX(14px)}
+        border-radius:var(--radius);background:var(--rail);box-shadow:inset 0 0 0 1px var(--outline)}
+      #mg-auto::before{content:'';display:block;width:12px;height:12px;border-radius:var(--radius);background:var(--off-dot,#fff)}
+      #mg-auto:checked{background:var(--accent);box-shadow:inset 0 0 0 1px var(--outline),var(--thumb-shadow,0 0 transparent)}
+      #mg-auto:checked::before{transform:translateX(14px);background:var(--ink)}
+      [hidden]{display:none!important}
+      #mg-lobby{display:grid;gap:7px}
+      #mg-lobby article::after{content:'';border:5px solid transparent;border-left:8px solid var(--record);margin-right:-4px}
+      #mg-lobby article:hover,#mg-lobby article:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+      #mg-lobby article p{font-size:12px;margin-top:1px}
+      #mg-lobby article .mg-stats span{font-size:11px}
+      #mg-lobby article .mg-stats b{font-size:14px}
+      #mg-lobby article .mg-stats>b{font-size:15px}
+      #mg-home,#mg-pause,#mg-undo{font-size:13px;line-height:26px;min-width:26px;padding:0 5px;
+        background:var(--secondary);color:var(--heading);border-radius:var(--radius)}
+      #mg-home{font-size:18px}
+      #mg-controls .mg-stats button:hover{background:var(--accent);color:var(--ink)}
+      #mg-controls .mg-stats button:disabled{opacity:.5;cursor:default}
+      #mg-lobby article[data-selected=true]{outline:1px solid var(--record);outline-offset:1px}
+      #mg-controls .mg-stats>span:has(>#mg-pause[hidden]):has(>#mg-undo[hidden]){display:none}
+      #mg-themes canvas.square{width:34px;height:34px;margin:0 auto 3px}
+      #mg-instructions,#mg-details{font-size:12px;text-align:center;margin:6px 4px 0}
+      #mg-instructions:empty,#mg-details:empty{display:none}
+      #mg-details{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+      #mg-board{touch-action:none}
+      #mg-controls[data-game=cascade]{width:min(100%,max(215px,calc((var(--mg-space) - 95px - var(--mg-options,0px))*17/21)))}
+      #mg-controls[data-game=merge]{width:min(100%,max(200px,calc(var(--mg-space) - 92px - var(--mg-options,0px))))}
+      #mg-controls[data-game=mines]{width:min(100%,max(200px,calc(var(--mg-space) - 106px - var(--mg-options,0px))))}
+      :host([data-mg-wide]){--mg-wide:min(624px,100vw - 24px)}
+      :host([data-mg-wide]) #mg-controls{width:min(100%,max(300px,calc((var(--mg-space) - 106px - var(--mg-options,0px))*30/16)))}
+      #mg-controls[data-game=mines] #mg-details{white-space:pre-wrap}
       ${themeStyles}
     </style>
     <section role="dialog" aria-labelledby="mg-title">
@@ -94,6 +133,7 @@ export function panel(root, close, games, data, save, changeLanguage) {
       <div id="mg-lobby"></div>
       <div id="mg-controls" role="group" hidden>
         <div class="mg-stats">
+          <button id="mg-home">←</button>
           <span><span data-label="score"></span><b id="mg-score">0</b>
             <span id="mg-auto-badge" role="img" hidden>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -102,11 +142,14 @@ export function panel(root, close, games, data, save, changeLanguage) {
             </span>
           </span>
           <span><span data-label="best"></span> <b id="mg-best">0</b></span>
+          <span><button id="mg-undo" hidden>↶</button><button id="mg-pause" hidden>Ⅱ</button></span>
         </div>
         <div class="mg-stage">
           <canvas id="mg-board" tabindex="0" width="400" height="400"></canvas>
           <span id="mg-status" role="status"></span>
         </div>
+        <p id="mg-details"></p>
+        <p id="mg-instructions"></p>
       </div>
       <p class="mg-hint" id="mg-hint"></p>
       <div id="mg-levels" role="group"><button></button><button></button><button></button></div>
@@ -130,16 +173,22 @@ export function panel(root, close, games, data, save, changeLanguage) {
   const canvas = get('board');
   const controls = get('controls');
   const language = get('language');
-  let active;
+  const cards = new Map();
+  const home = get('home');
+  home.onclick = manager.back;
 
   language.onchange = () => {
     changeLanguage(language.value);
-    (active ? canvas : get('action')).focus({ preventScroll: true });
+    (manager.active ? canvas : get('action')).focus({ preventScroll: true });
   };
   function localize() {
     const lang = root.host.lang;
     const t = messages[lang];
-    language.value = data.language;
+    language.value = suite.language;
+    for (const button of [home, get('exit')]) {
+      button.title = t.back + ' (Esc)';
+      button.setAttribute('aria-label', t.back);
+    }
     language.title = t.language;
     language.setAttribute('aria-label', t.language);
     for (const el of root.querySelectorAll('[data-label]')) el.textContent = t[el.dataset.label];
@@ -150,16 +199,16 @@ export function panel(root, close, games, data, save, changeLanguage) {
     get('toggle').title = t.options;
     get('levels').setAttribute('aria-label', t.difficulty);
     get('themes').setAttribute('aria-label', t.style);
-    canvas.setAttribute('aria-label', t.board);
-    controls.setAttribute('aria-label', t.snake);
+    canvas.setAttribute('aria-label', t[manager.selected.name]);
+    controls.setAttribute('aria-label', t[manager.selected.name]);
     levels.forEach((btn, i) => { btn.textContent = t.levels[i]; });
     for (const btn of get('themes').children) {
       btn.title = themes[btn.value][lang];
       btn.lastElementChild.textContent = btn.title;
     }
-    if (active) active.localize();
+    if (manager.active) manager.active.localize();
     else {
-      get('action').textContent = t.start;
+      get('action').textContent = t.start + ' · ' + t[manager.selected.name];
       get('hint').textContent = t.lobbyHint;
     }
     refresh();
@@ -171,6 +220,10 @@ export function panel(root, close, games, data, save, changeLanguage) {
   get('toggle').onclick = () => expand(get('settings').hidden);
   function showRate(growth) {
     const t = messages[root.host.lang];
+    if (!manager.selected.speed) {
+      get('rate').textContent = '';
+      return;
+    }
     const interval = moveInterval(data, growth);
     get('rate').textContent = interval + ' ' + t.interval + ' · ' + Number((1000 / interval).toFixed(2)) + ' ' + t.rate;
   }
@@ -178,78 +231,121 @@ export function panel(root, close, games, data, save, changeLanguage) {
     const lang = root.host.lang;
     const t = messages[lang];
     levels.forEach((btn, index) => btn.setAttribute('aria-pressed', index === data.difficulty));
-    slider.value = slowest - data.interval;
+    const selected = manager.selected;
+    get('levels').hidden = !selected.levels;
+    slider.parentElement.hidden = get('auto').parentElement.hidden = !selected.speed;
+    if (selected.speed) {
+      slider.value = slowest - data.interval;
+      slider.style.setProperty('--fill', slider.valueAsNumber / slider.max * 100 + '%');
+    }
     const mode = t.levels[data.difficulty] ?? t.custom;
-    get('mode').textContent = t.settings + ' · ' + themes[data.theme][lang] + ' / ' + mode;
+    get('mode').textContent = t.settings + ' · ' + themes[data.theme][lang] + (selected.levels ? ' / ' + mode : '');
     get('auto').checked = data.autoSpeed;
     get('auto-badge').hidden = !data.autoSpeed;
     get('base').textContent = data.autoSpeed ? t.baseSpeed + ' ' + data.interval + ' ' + t.interval : '';
-    showRate(active?.growth ?? 0);
+    showRate(manager.active?.growth ?? 0);
     slider.setAttribute('aria-label', data.autoSpeed ? t.baseSpeed : t.speed);
     slider.setAttribute('aria-valuetext', data.autoSpeed ? data.interval + ' ' + t.interval : get('rate').textContent);
     if (canvas.dataset.theme !== data.theme) {
+      root.host.dataset.mgTheme = data.theme;
       canvas.dataset.theme = data.theme;
-      games.forEach((game, i) => game.icon(get('lobby').children[i].querySelector('canvas'), data.theme));
+      for (const [game, card] of cards) game.icon(card.querySelector('canvas'), data.theme);
+    }
+    if (get('themes').dataset.game !== selected.id) {
+      get('themes').dataset.game = selected.id;
+      for (const btn of get('themes').children) {
+        const preview = btn.firstElementChild;
+        preview.classList.toggle('square', !selected.speed);
+        preview.width = selected.speed ? 160 : 96;
+        preview.height = selected.speed ? 80 : 96;
+        if (selected.speed) drawBoard(preview, { size: 8, body: [12,11,10,18,19,20], food: 14, heading: 1 }, btn.value);
+        else selected.icon(preview, btn.value);
+      }
     }
     for (const btn of get('themes').children) btn.setAttribute('aria-pressed', btn.value === data.theme);
   }
   levels.forEach((btn, index) => {
-    btn.onclick = () => { save({ difficulty: index }); refresh(); };
+    btn.onclick = () => {
+      save({ difficulty: index });
+      refresh();
+      manager.active?.draw();
+      (manager.active ? canvas : get('action')).focus({ preventScroll: true });
+    };
   });
   slider.oninput = () => { save({ difficulty: 'custom', interval: slowest - slider.valueAsNumber }); refresh(); };
-  slider.onpointerup = () => (active ? canvas : get('action')).focus({ preventScroll: true });
+  slider.onpointerup = () => (manager.active ? canvas : get('action')).focus({ preventScroll: true });
   get('auto').onchange = event => {
     save({ autoSpeed: event.target.checked });
     refresh();
-    (active ? canvas : get('action')).focus({ preventScroll: true });
+    (manager.active ? canvas : get('action')).focus({ preventScroll: true });
   };
   for (const id of Object.keys(themes)) {
     const button = document.createElement('button');
     button.value = id;
     const preview = document.createElement('canvas');
-    preview.width = 160;
-    preview.height = 80;
     preview.dataset.theme = id;
     preview.setAttribute('aria-hidden', 'true');
-    drawBoard(preview, { size: 8, body: [12,11,10,18,19,20], food: 14, heading: 1 }, id);
     button.append(preview, document.createElement('span'));
     button.onclick = () => {
       save({ theme: id });
       refresh();
-      active?.draw();
+      manager.active?.draw();
+      (manager.active ? canvas : get('action')).focus({ preventScroll: true });
     };
     get('themes').append(button);
   }
-  shortcuts(root, () => active, get('action'), close, abort.signal);
+  shortcuts(root, () => manager.active, get('action'), manager.back, abort.signal, manager);
   controls.onmousedown = event => {
     if (!event.target.closest('button')) event.preventDefault();
   };
+  function select(game) {
+    if (manager.active || game === manager.selected) return;
+    manager.select(game);
+    data = manager.settings(game);
+    for (const [item, card] of cards) card.dataset.selected = item === game;
+    localize();
+  }
+  function start() {
+    if (manager.active) return;
+    controls.dataset.game = manager.selected.id;
+    controls.hidden = get('exit').hidden = false;
+    canvas.parentElement.append(get('action').parentElement);
+    manager.start(showRate, visible => {
+      controls.classList.toggle('show-options', visible);
+      expand(false);
+    });
+    root.host.scrollTop = 0;
+  }
   for (const game of games) {
     const card = document.createElement('article');
-    card.innerHTML = '<canvas width="112" height="112" aria-hidden="true"></canvas><div><div class="mg-stats"><b></b></div><p></p></div>';
-    card.querySelector('b').dataset.label = game.id;
-    if (game.id === 'snake') {
-      const best = document.createElement('span');
-      best.innerHTML = '<span data-label="record"></span> <b id="mg-lobby-best"></b>';
-      best.querySelector('b').textContent = data.best;
-      card.querySelector('.mg-stats').append(best);
-    }
-    card.querySelector('p').dataset.label = 'description';
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.dataset.selected = game === manager.selected;
+    card.innerHTML = '<canvas width="112" height="112" aria-hidden="true"></canvas><div><div class="mg-stats"><b></b><span><span data-label="record"></span> <b></b></span></div><p></p></div>';
+    card.querySelector('b').dataset.label = game.name;
+    const best = card.querySelector('span b');
+    best.id = game.id === 'snake' ? 'mg-lobby-best' : 'mg-record-' + game.id;
+    best.textContent = manager.settings(game).best;
+    card.querySelector('p').dataset.label = game.description;
+    cards.set(game, card);
     get('lobby').append(card);
-    const start = () => {
-      if (active) return;
-      expand(false);
-      controls.hidden = get('exit').hidden = false;
-      canvas.parentElement.append(get('action').parentElement);
-      active = game.initialize(root, data, save, close, showRate);
-    };
-    card.onclick = start;
-    if (card === get('lobby').firstElementChild) get('action').onclick = start;
+    card.onmousedown = event => event.preventDefault();
+    card.onfocus = () => select(game);
+    card.onclick = () => { select(game); start(); };
   }
+  get('action').onclick = start;
   localize();
   get('action').focus({ preventScroll: true });
   return {
     localize,
-    destroy() { abort.abort(); active?.destroy(); root.replaceChildren(); }
+    focusCard(game) {
+      select(game);
+      cards.get(game).focus();
+    },
+    updateBest(game, value) {
+      cards.get(game).querySelector('span b').textContent = value;
+      if (game === manager.selected) get('best').textContent = value;
+    },
+    destroy() { abort.abort(); root.replaceChildren(); }
   };
 }

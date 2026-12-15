@@ -2,7 +2,7 @@ import { movementClock, moveInterval } from './speed.mjs';
 import { drawBoard } from './themes.mjs';
 import { messages } from './i18n.mjs';
 
-export function play(root, game, data, save, exit, showRate) {
+export function play(root, game, data, save, exit, showRate, showOptions) {
   const get = id => root.querySelector('#mg-' + id);
   const canvas = get('board');
   const abort = new AbortController();
@@ -26,6 +26,7 @@ export function play(root, game, data, save, exit, showRate) {
     canvas.setAttribute('aria-description', over ? t.overHint : running ? t.playHint : t.pauseHint);
   }
   function update() {
+    showOptions(game.state === 'paused' || game.state === 'gameover');
     get('score').textContent = game.score;
     get('best').textContent = data.best;
     localize();
