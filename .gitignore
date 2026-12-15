@@ -1,0 +1,11 @@
+# Local release archives and machine-specific acceptance notes
+*.zip
+TESTING.md
+*.lnk
+snake.json
+*.log
+.env
+.env.*
+node_modules/
+Thumbs.db
+Desktop.ini
