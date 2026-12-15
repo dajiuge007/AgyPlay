@@ -77,9 +77,6 @@ export function mount(panel, games, data, save) {
   }, options);
   entry.addEventListener('mousedown', e => e.stopPropagation(), options);
   button.addEventListener('click', e => { e.stopPropagation(); toggle(); }, options);
-  popup.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
-  }, options);
   document.addEventListener('pointerdown', e => {
     if (release && !e.composedPath().includes(popup) && !e.composedPath().includes(entry)) close(false);
   }, { ...options, capture: true });

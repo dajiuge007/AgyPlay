@@ -6,14 +6,14 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, lstatSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { connect, discover } from './cdp.mjs';
-import { mergeSettings, script } from './runtime.mjs';
+import { defaults, mergeSettings, script } from './runtime.mjs';
 
 const id = 'agy-powertools-mods-mini-games';
 const directory = join(homedir(), '.gemini', 'antigravity', 'plugin_data', id);
 const file = join(directory, 'snake.json');
 const pipe = '\\\\.\\pipe\\' + id + '-' + createHash('sha256').update(directory).digest('hex').slice(0, 16);
 const log = message => console.log(new Date().toLocaleTimeString(), message);
-const data = { best: 0, difficulty: 1 };
+const data = { ...defaults };
 
 function checkStorage() {
   for (const path of [directory, file]) {

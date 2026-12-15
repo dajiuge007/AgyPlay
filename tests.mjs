@@ -2,26 +2,124 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { snake } from './snake.mjs';
 import { selectPages, connect } from './cdp.mjs';
-import { mergeSettings } from './runtime.mjs';
+import { defaults, mergeSettings, script } from './runtime.mjs';
+import { movementClock, presets } from './speed.mjs';
+import { shortcuts } from './shortcuts.mjs';
+import { themes, drawBoard } from './themes.mjs';
 
 test('settings accept only valid game data, best score cannot regress', () => {
-  const data = { best: 0, difficulty: 1 };
+  const data = { ...defaults };
   mergeSettings(data, { best: 30, difficulty: 2, unrelated: 'ignored' });
   for (const best of [20, 31, 5000, '40', null]) mergeSettings(data, { best, difficulty: -1 });
-  assert.deepEqual(data, { best: 30, difficulty: 2 });
+  assert.deepEqual(data, { best: 30, difficulty: 2, interval: 160, theme: 'classic' });
+});
+
+test('old score files, presets, custom values and settings round trip', () => {
+  assert.deepEqual(defaults, { best: 0, difficulty: 1, interval: 200, theme: 'classic' });
+  const data = mergeSettings({ ...defaults }, { best: 80, difficulty: 1 });
+  assert.deepEqual(data, { ...defaults, best: 80 });
+  for (const theme of Object.keys(themes)) {
+    for (let interval = 80; interval <= 300; interval += 10) {
+      mergeSettings(data, { difficulty: 'custom', interval, theme });
+      assert.deepEqual(mergeSettings({ ...defaults }, JSON.parse(JSON.stringify(data))),
+        { best: 80, difficulty: 'custom', interval, theme });
+    }
+  }
+  for (const interval of [79, 85, 310, '200', null]) {
+    mergeSettings(data, { theme: '__proto__', interval, difficulty: 'custom' });
+    assert.equal(data.interval, 300);
+    assert.equal(data.theme, 'minimal');
+  }
+  for (const [difficulty, interval] of [240, 200, 160].entries()) {
+    mergeSettings(data, { difficulty, interval: 90 });
+    assert.equal(data.interval, interval);
+    assert.equal(data.difficulty, difficulty);
+  }
+  assert.doesNotThrow(() => new Function(script(data)));
+});
+
+test('clock preserves cell progress during speed changes and discards stalls', () => {
+  const clock = movementClock();
+  clock.reset(0);
+  assert.equal(clock.advance(150, 300), false);
+  assert.equal(clock.progress, .5);
+  assert.equal(clock.advance(150, 80), false);
+  assert.equal(clock.advance(189, 80), false);
+  assert.equal(clock.advance(190, 80), true);
+  assert.equal(clock.advance(190, 80), false);
+  assert.equal(clock.advance(269, 80), false);
+  assert.equal(clock.advance(5000, 80), true);
+  assert.equal(clock.advance(5001, 80), false);
+  for (const ms of [...presets, 80, 300]) {
+    clock.reset(0);
+    let moves = 0;
+    for (let t = 10; t <= 24000; t += 10) moves += Number(clock.advance(t, ms));
+    assert.equal(moves, Math.floor(24000 / ms));
+  }
+});
+
+test('switching renderers never changes the snake, queued turn, food or score', () => {
+  const game = snake(() => 206 / 396);
+  game.start();
+  game.step();
+  game.turn('ArrowUp');
+  const before = JSON.stringify(game);
+  const context = new Proxy({}, { get: () => () => ({ addColorStop() {} }) });
+  const canvas = { getContext: () => context, width: 337, height: 337 };
+  for (const theme of Object.keys(themes)) {
+    drawBoard(canvas, game, theme, .7, 206, true);
+    assert.equal(JSON.stringify(game), before);
+  }
+  game.step();
+  assert.equal(game.body[0], 190);
+  assert.equal(game.score, 10);
+});
+
+test('panel keys respect state, repeat, editing targets and removal', () => {
+  const abort = new AbortController();
+  let handler, clicks = 0, closed = 0;
+  const root = { addEventListener(name, fn, { signal }) {
+    assert.equal(name, 'keydown');
+    handler = fn;
+    signal.addEventListener('abort', () => { handler = null; });
+  }};
+  let game;
+  shortcuts(root, () => game, { click: () => clicks++ }, () => closed++, abort.signal);
+  function key(key, options = {}) {
+    let prevented = false;
+    handler?.({ key, target: { closest: () => null }, preventDefault() { prevented = true; },
+      stopPropagation() {}, ...options });
+    return prevented;
+  }
+  key('Enter'); key(' '); key(' ', { repeat: true });
+  assert.equal(clicks, 2);
+  game = snake(() => 0);
+  game.start();
+  key('Enter'); key('w', { repeat: true }); key('a'); game.step();
+  assert.equal(game.body[0], 210);
+  key(' '); game.pause();
+  key('ArrowDown'); key('Enter'); key(' '); game.resume(); game.step();
+  assert.equal(game.body[0], 211);
+  assert.equal(clicks, 4);
+  for (let i = 0; i < 9; i++) game.step();
+  assert.equal(game.state, 'gameover');
+  key(' '); assert.equal(clicks, 4);
+  key('Enter'); assert.equal(clicks, 5);
+  for (const k of ['Enter', ' ']) {
+    assert.equal(key(k, { target: { closest: () => true } }), false);
+    assert.equal(key(k, { target: { isContentEditable: true } }), false);
+    assert.equal(key(k, { isComposing: true }), false);
+  }
+  key('Escape'); abort.abort(); key('Escape');
+  assert.equal(closed, 1);
 });
 
 test('idle, running, paused, game over and restart', () => {
   const game = snake(() => 0);
   game.step();
   assert.equal(game.state, 'idle');
-  game.difficulty = 2;
   game.start();
-  game.difficulty = 0;
-  assert.equal(game.interval, 96);
   game.pause();
-  game.difficulty = 0;
-  assert.equal(game.interval, 205);
   game.step();
   assert.equal(game.body[0], 209);
   game.resume();

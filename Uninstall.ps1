@@ -9,6 +9,7 @@ $manifest = Get-Content -Raw -LiteralPath (Join-Path $target 'plugin.json') | Co
 if ($manifest.name -ne $plugin) { throw 'Plugin id mismatch.' }
 & (Join-Path $PSScriptRoot 'Stop.ps1')
 foreach ($name in @('plugin.json','cdp.mjs','host.mjs','runtime.mjs','mount.mjs','panel.mjs',
+                    'speed.mjs','themes.mjs','shortcuts.mjs',
                     'play.mjs','snake.mjs','Start.ps1','Stop.ps1','Uninstall.ps1','README.md')) {
     $path = Join-Path $target $name
     if (Test-Path -LiteralPath $path -PathType Leaf) { Remove-Item -LiteralPath $path }

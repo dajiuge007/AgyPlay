@@ -1,4 +1,4 @@
-# Antigravity Mini Games · 0.1.0
+# Antigravity Mini Games · 0.2.0
 
 在 Google Antigravity Desktop 的模型选择器与权限模式之间增加手柄入口。点击 **Mini Games**，选择难度，开始 Snake。支持 Windows，已在 Antigravity Desktop 2.40.1、Node.js 24.14.0 上联调。需要 Node.js 22.4+，不需要 npm 安装依赖或编译。
 
@@ -22,13 +22,16 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 
 | 操作 | 效果 |
 | --- | --- |
-| 简单 / 普通 / 困难 | 每格 205 / 145 / 96 毫秒，开始前或暂停时可调 |
+| 简单 / 普通 / 困难 | 每格 240 / 200 / 160 毫秒。首次使用默认普通，可随时切换 |
+| 设置 | 经典、像素、霓虹、极简四种预览可直接切换。默认经典，开局后点击速度栏展开设置 |
+| 速度滑块 | 左快右慢，每格 80 至 300 毫秒，每次调整 10 毫秒。手动调整进入自定义模式，点难度可回到预设 |
 | 方向键 / WASD | 每次转 90°，不能直接掉头 |
-| 空格 / 暂停 / 继续 | 棋盘聚焦时可用空格，离开焦点或隐藏窗口会暂停 |
+| Enter | 在大厅开始游戏，结束后再玩一次。运行或暂停时无操作 |
+| 空格 | 开始、暂停或继续。结束后按空格不会重开 |
 | 重新开始 / 再玩一次 | 重置本局，保留最高分 |
 | Esc / × / 退出 / 点面板外 | 关闭面板并释放游戏资源 |
 
-吃到一个果实加 10 分。撞墙或撞到自己结束，填满 20×20 棋盘通关。切换会话或输入区域重建时关闭当前游戏。
+吃到一个果实加 10 分，速度不随得分变化。撞墙或撞到自己结束，填满 20×20 棋盘通关。快捷键只在面板内生效，滑块聚焦时保留其原生键盘操作。离开面板焦点或隐藏窗口会暂停。切换会话或输入区域重建时关闭当前游戏。
 
 ## 停止和卸载
 
@@ -40,7 +43,7 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 & "$mod\Uninstall.ps1"
 ```
 
-升级前先卸载旧版本。卸载只移除本插件清单中的文件，保留 `~/.gemini/antigravity/plugin_data/agy-powertools-mods-mini-games/snake.json`，其中仅有最高分 `best` 和难度 `difficulty`（0、1、2）。日志只输出到终端。
+升级前先卸载旧版本。卸载只移除本插件清单中的文件，保留 `~/.gemini/antigravity/plugin_data/agy-powertools-mods-mini-games/snake.json`。文件保存最高分 `best`、难度 `difficulty`（0、1、2 或 custom）、每格毫秒数 `interval` 和风格 `theme`。旧数据沿用原最高分及难度，并按该难度选择新速度。日志只输出到终端。
 
 ## 技术架构
 
@@ -49,7 +52,8 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 - `host.mjs` 使用 Windows 命名管道实现单实例和停止，只处理固定停止指令。每 2.5 秒检查窗口和连接。CDP 命令超时后重连。正常停止立即移除入口，异常断开且未重连时，页面端的 30 秒计时器负责清理，后台窗口可能延后执行。
 - `runtime.mjs` 组合本地函数并校验保存值。页面只通过指定的 CDP binding 回传游戏数据，无文件路径、命令或网络代理接口。不读取聊天内容、凭据或数据库，不修改宿主程序文件。
 - `mount.mjs` 参考 [原生输入框增强实现](https://github.com/WhiteBr1ck/agy-powertools/blob/main/lib/native-beta-ai.js)，按实际输入框、模型和权限按钮定位工具栏，在剩余空间绝对定位入口。MutationObserver 和 ResizeObserver 处理重建和尺寸变化。入口与面板分别使用 Shadow DOM。
-- `panel.mjs` 展示游戏注册列表。每个游戏提供 id、名称、图标、简介和 initialize，返回释放函数。`snake.mjs` 实现独立规则，`play.mjs` 管理 Canvas、焦点、状态和单一动画帧循环。页面仅从本地加载代码与内嵌矢量图形。
+- `panel.mjs` 展示游戏注册列表、速度和风格设置。游戏初始化后提供状态、转向、重绘和释放方法。`snake.mjs` 实现独立规则，`play.mjs` 管理焦点、状态和单一动画帧循环。
+- `speed.mjs` 按每帧实际耗时累加当前格进度，调速不会重置进度或重复启动循环。`themes.mjs` 为预览和棋盘提供统一 Canvas 绘制及主题样式。`shortcuts.mjs` 只在面板 ShadowRoot 上注册按键事件。
 - 源码目录运行 `node tests.mjs` 执行无产物测试。实机验收详情见发行包中的 TESTING.md。
 
 ## 兼容性边界

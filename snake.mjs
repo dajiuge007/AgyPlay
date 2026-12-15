@@ -17,10 +17,9 @@ export function registerSnake(snake, play) {
 // The model is independent of Canvas, DOM and CDP. A cell is a row-major index.
 export function snake(random = Math.random) {
   const size = 20;
-  const speeds = [205, 145, 96];
   const directions = { ArrowUp: -size, ArrowDown: size, ArrowLeft: -1, ArrowRight: 1,
     w: -size, s: size, a: -1, d: 1 };
-  let body, food, heading, queue, state = 'idle', difficulty = 1;
+  let body, food, heading, queue, state = 'idle';
   function placeFood() {
     const occupied = new Set(body);
     let n = Math.floor(random() * (size * size - body.length));
@@ -44,11 +43,6 @@ export function snake(random = Math.random) {
     get food() { return food; },
     get heading() { return heading; },
     get score() { return (body.length - 4) * 10; },
-    get interval() { return speeds[difficulty]; },
-    get difficulty() { return difficulty; },
-    set difficulty(value) {
-      if (state !== 'playing' && Number.isInteger(value) && speeds[value]) difficulty = value;
-    },
     start() { if (state === 'idle') state = 'playing'; },
     pause() { if (state === 'playing') { state = 'paused'; queue = []; } },
     resume() { if (state === 'paused') state = 'playing'; },
