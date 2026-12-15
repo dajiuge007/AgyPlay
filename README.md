@@ -1,0 +1,57 @@
+# Antigravity Mini Games · 0.1.0
+
+在 Google Antigravity Desktop 的模型选择器与权限模式之间增加手柄入口。点击 **Mini Games**，选择难度，开始 Snake。支持 Windows，已在 Antigravity Desktop 2.40.1、Node.js 24.14.0 上联调。需要 Node.js 22.4+，不需要 npm 安装依赖或编译。
+
+## 安装与运行
+
+解压发行包，在含有 `Install.ps1` 的目录打开 PowerShell。首次运行前请确认没有需要保留的后台任务，使用 **Ctrl+Q → Quit** 完全退出 Antigravity。只关窗口可能留下后台进程。
+
+```powershell
+.\Install.ps1
+$mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
+& "$mod\Start.ps1" -Launch
+```
+
+保留这个终端，运行状态和错误都会打印在这里。以后从第二行开始执行即可。插件与 Powertools 并排安装，可单独运行。若客户端已通过其他启动器启用本机随机调试端口，可省略 `-Launch`。开发时也能直接运行源码目录的 `.\Start.ps1 -Launch`。
+
+- `-Launch` 仅在客户端尚未运行时，从 `%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe` 启动并附加 `--remote-debugging-address=127.0.0.1 --remote-debugging-port=0`。脚本不会强退已有进程。自定义安装路径请手动带这两个参数启动。
+- 如果出现 `Waiting for CDP`，请在安全时完全退出客户端，停止等待中的插件，再用上述命令启动。如果出现 `0/1`，请打开普通对话，或加宽窗口。若系统阻止脚本，先核对文件来源和本机执行策略。
+- 调试端口允许本机进程访问渲染页。请仅在可信的个人设备上使用，避免转发端口。停止插件后端口会保留到客户端退出。如需关闭调试，请完整退出后从常规快捷方式重新启动。
+
+## 操作
+
+| 操作 | 效果 |
+| --- | --- |
+| 简单 / 普通 / 困难 | 每格 205 / 145 / 96 毫秒，开始前或暂停时可调 |
+| 方向键 / WASD | 每次转 90°，不能直接掉头 |
+| 空格 / 暂停 / 继续 | 棋盘聚焦时可用空格，离开焦点或隐藏窗口会暂停 |
+| 重新开始 / 再玩一次 | 重置本局，保留最高分 |
+| Esc / × / 退出 / 点面板外 | 关闭面板并释放游戏资源 |
+
+吃到一个果实加 10 分。撞墙或撞到自己结束，填满 20×20 棋盘通关。切换会话或输入区域重建时关闭当前游戏。
+
+## 停止和卸载
+
+运行窗口按 Ctrl+C，或在另一个 PowerShell 终端执行以下命令。只想停止时无需执行最后一行。
+
+```powershell
+$mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
+& "$mod\Stop.ps1"
+& "$mod\Uninstall.ps1"
+```
+
+升级前先卸载旧版本。卸载只移除本插件清单中的文件，保留 `~/.gemini/antigravity/plugin_data/agy-powertools-mods-mini-games/snake.json`，其中仅有最高分 `best` 和难度 `difficulty`（0、1、2）。日志只输出到终端。
+
+## 技术架构
+
+- `plugin.json` 遵循 [Companion Mods 规范](https://github.com/WhiteBr1ck/agy-powertools/blob/main/docs/COMPANION_PLUGINS.md)。[Powertools](https://github.com/WhiteBr1ck/agy-powertools) 的识别机制负责展示插件信息。此项目通过独立的 Node.js 进程管理挂载。
+- `cdp.mjs` 参考 [native-host.mjs](https://github.com/WhiteBr1ck/agy-powertools/blob/main/lib/native-host.mjs)。读取 `%APPDATA%\Antigravity\DevToolsActivePort`，比对浏览器 WebSocket 标识、Antigravity/Electron 标记、页面类型、标题、回环地址、路径和调试端口。拒绝 HTTP 重定向。仅向通过检查的页面发送本插件代码。
+- `host.mjs` 使用 Windows 命名管道实现单实例和停止，只处理固定停止指令。每 2.5 秒检查窗口和连接。CDP 命令超时后重连。正常停止立即移除入口，异常断开且未重连时，页面端的 30 秒计时器负责清理，后台窗口可能延后执行。
+- `runtime.mjs` 组合本地函数并校验保存值。页面只通过指定的 CDP binding 回传游戏数据，无文件路径、命令或网络代理接口。不读取聊天内容、凭据或数据库，不修改宿主程序文件。
+- `mount.mjs` 参考 [原生输入框增强实现](https://github.com/WhiteBr1ck/agy-powertools/blob/main/lib/native-beta-ai.js)，按实际输入框、模型和权限按钮定位工具栏，在剩余空间绝对定位入口。MutationObserver 和 ResizeObserver 处理重建和尺寸变化。入口与面板分别使用 Shadow DOM。
+- `panel.mjs` 展示游戏注册列表。每个游戏提供 id、名称、图标、简介和 initialize，返回释放函数。`snake.mjs` 实现独立规则，`play.mjs` 管理 Canvas、焦点、状态和单一动画帧循环。页面仅从本地加载代码与内嵌矢量图形。
+- 源码目录运行 `node tests.mjs` 执行无产物测试。实机验收详情见发行包中的 TESTING.md。
+
+## 兼容性边界
+
+支持 Windows 默认用户目录下的 Desktop 主窗口及普通会话路径，不支持 IDE、网页端、远程调试地址、登录页和子代理输入框。界面标识或路径变化可能导致入口隐藏。模型和右侧操作之间不足以容纳一个按钮时会主动隐藏入口。外部强制结束插件、客户端崩溃或网络调试连接中断时，未完成的一局不会恢复。
