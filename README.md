@@ -1,12 +1,12 @@
-# Antigravity Mini Games · 0.3.0
+# Antigravity Mini Games · 0.4.0
 
 在 Google Antigravity Desktop 的模型选择器与权限模式之间增加手柄入口。点击 **小游戏 / Mini Games**，选择难度，开始贪吃蛇。支持 Windows，已在 Antigravity Desktop 2.40.1、Node.js 24.14.0 上联调。需要 Node.js 22.4+，不需要 npm 安装依赖或编译。
 
 ## 语言 · Language
 
-面板右上角可选 **跟随 Antigravity、中文、English**。默认自动识别 Antigravity 页面的语言标记和原生设置按钮，仅在这些信号不足时参考客户端语言偏好。未识别的语言回退为英文。选择立即生效，关闭面板或重启后保留，游戏进度不受影响。
+大厅右上角可选 **跟随 Antigravity、中文、English**。默认自动识别 Antigravity 页面的语言标记和原生设置按钮，仅在这些信号不足时参考客户端语言偏好。未识别的语言回退为英文。选择立即生效，关闭面板或重启后保留。
 
-Use the selector at the top right of the panel to choose **Follow Antigravity**, **中文** or **English**. Your choice is saved locally. Switching languages keeps the current game and score.
+Use the selector at the top right of the lobby to choose **Follow Antigravity**, **中文** or **English**. Your choice is saved locally.
 
 ## 安装与运行
 
@@ -26,18 +26,21 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 
 ## 操作
 
+开始前在大厅选择风格和速度。开局后棋盘填满原弹窗内分数行下方的空间，Antigravity 窗口大小保持不变。按空格或点击棋盘可暂停、继续。暂停和结束时，操作按钮显示在棋盘上。
+
 | 操作 | 效果 |
 | --- | --- |
-| 简单 / 普通 / 困难 | 每格 240 / 200 / 160 毫秒。首次使用默认普通，可随时切换 |
+| 简单 / 普通 / 困难 | 每格 240 / 200 / 160 毫秒。首次使用默认普通 |
 | 设置 | 大厅的 Snake 图标与棋盘同步切换风格。首次使用默认像素，之后沿用上次选择。点击设置栏可展开风格预览和速度滑块 |
 | 速度滑块 | 左慢右快，蓝色填充随速度增加向右延伸。每格间隔从 300 毫秒降至 80 毫秒，每次调整 10 毫秒。手动调整进入自定义模式，点难度可回到预设 |
+| 动态加速 / Dynamic speed | 默认关闭。开启后分数旁显示黄色闪电，每长一节，移动间隔缩短 3 毫秒，最快 80 毫秒/格。重新开始从基础速度起步 |
 | 方向键 / WASD | 每次转 90°，不能直接掉头 |
 | Enter | 在大厅开始游戏，结束后再玩一次。运行或暂停时无操作 |
 | 空格 | 开始、暂停或继续。结束后按空格不会重开 |
 | 重新开始 / 再玩一次 | 重置本局，保留最高分 |
 | Esc / × / 退出 / 点面板外 | 关闭面板并释放游戏资源 |
 
-吃到一个果实加 10 分，速度不随得分变化。撞墙或撞到自己结束，填满 20×20 棋盘通关。快捷键只在面板内生效，滑块聚焦时保留其原生键盘操作。离开面板焦点或隐藏窗口会暂停。切换会话或输入区域重建时关闭当前游戏。
+吃到一个果实加 10 分，蛇身长一节。撞墙或撞到自己结束，填满 20×20 棋盘通关。快捷键只在面板内生效，滑块聚焦时保留其原生键盘操作。离开面板焦点或隐藏窗口会暂停。切换会话或输入区域重建时关闭当前游戏。
 
 ## 停止和卸载
 
@@ -49,7 +52,7 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 & "$mod\Uninstall.ps1"
 ```
 
-升级前先卸载旧版本。卸载只移除本插件清单中的文件，保留 `~/.gemini/antigravity/plugin_data/agy-powertools-mods-mini-games/snake.json`。文件保存最高分 `best`、难度 `difficulty`（0、1、2 或 custom）、每格毫秒数 `interval`、风格 `theme` 和语言模式 `language`（auto、zh 或 en）。旧数据缺少语言字段时自动跟随 Antigravity。日志只输出到终端。
+升级前先卸载旧版本。卸载只移除本插件清单中的文件，保留 `~/.gemini/antigravity/plugin_data/agy-powertools-mods-mini-games/snake.json`。文件保存最高分 `best`、难度 `difficulty`（0、1、2 或 custom）、基础间隔 `interval`、动态加速开关 `autoSpeed`、风格 `theme` 和语言模式 `language`（auto、zh 或 en）。旧数据缺少语言字段时自动跟随 Antigravity。日志只输出到终端。
 
 ## 技术架构
 

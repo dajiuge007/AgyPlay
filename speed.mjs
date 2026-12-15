@@ -1,5 +1,9 @@
 export const presets = [240, 200, 160];
 
+export function moveInterval(data, growth) {
+  return data.autoSpeed ? Math.max(80, data.interval - 3 * growth) : data.interval;
+}
+
 // Store fractional progress, not elapsed milliseconds at the previous speed.
 export function movementClock() {
   let last, progress;

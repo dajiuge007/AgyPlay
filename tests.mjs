@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { registerSnake, snake } from './snake.mjs';
 import { selectPages, connect } from './cdp.mjs';
 import { defaults, mergeSettings, script } from './runtime.mjs';
-import { movementClock, presets } from './speed.mjs';
+import { movementClock, moveInterval, presets } from './speed.mjs';
 import { shortcuts } from './shortcuts.mjs';
 import { themes, drawBoard } from './themes.mjs';
 import { messages, resolveLanguage } from './i18n.mjs';
@@ -46,7 +46,7 @@ test('language choices persist independently of scores, speed and theme', () => 
     mergeSettings(settings, { language });
     mergeSettings(settings, { language: 'invalid' });
     const loaded = mergeSettings({ ...defaults }, JSON.parse(JSON.stringify(settings)));
-    assert.deepEqual(loaded, { ...saved, language });
+    assert.deepEqual(loaded, { ...defaults, ...saved, language });
   }
 });
 
@@ -58,7 +58,7 @@ test('settings accept only valid game data, best score cannot regress', () => {
 });
 
 test('old score files, presets, custom values and settings round trip', () => {
-  assert.deepEqual(defaults, { best: 0, difficulty: 1, interval: 200, theme: 'pixel', language: 'auto' });
+  assert.deepEqual(defaults, { best: 0, difficulty: 1, interval: 200, theme: 'pixel', language: 'auto', autoSpeed: false });
   const data = mergeSettings({ ...defaults }, { best: 80, difficulty: 1 });
   assert.deepEqual(data, { ...defaults, best: 80 });
   for (const theme of Object.keys(themes)) {
@@ -79,6 +79,49 @@ test('old score files, presets, custom values and settings round trip', () => {
     assert.equal(data.difficulty, difficulty);
   }
   assert.doesNotThrow(() => new Function(script(data)));
+});
+
+test('dynamic speed is opt-in and persists only the switch and base speed', () => {
+  const saved = { best: 120, difficulty: 'custom', interval: 170, theme: 'neon', language: 'en' };
+  const data = mergeSettings({ ...defaults }, saved);
+  assert.equal(moveInterval(data, 30), 170);
+  for (const autoSpeed of ['true', 1, null]) mergeSettings(data, { autoSpeed });
+  assert.equal(data.autoSpeed, false);
+  mergeSettings(data, { autoSpeed: true });
+  assert.equal(moveInterval(data, 10), 140);
+  const reloaded = mergeSettings({ ...defaults }, JSON.parse(JSON.stringify(data)));
+  assert.deepEqual(reloaded, { ...saved, autoSpeed: true });
+  for (const interval of [...presets, 80, 90, 300]) {
+    for (let growth = 0; growth <= 396; growth++) {
+      assert.equal(moveInterval({ interval, autoSpeed: true }, growth), Math.max(80, interval - growth * 3));
+      assert.equal(moveInterval({ interval, autoSpeed: false }, growth), interval);
+    }
+  }
+});
+
+test('growth speeds up the next step and restarting restores the base interval', () => {
+  const game = snake(() => 206 / 396);
+  const data = { ...defaults, autoSpeed: true };
+  const clock = movementClock();
+  const advance = now => clock.advance(now, moveInterval(data, game.growth));
+  game.start();
+  clock.reset(0);
+  assert.equal(advance(200), true);
+  game.step();
+  assert.equal(game.growth, 1);
+  assert.equal(game.score, 10);
+  assert.equal(advance(396), false);
+  assert.equal(advance(397), true);
+  game.pause();
+  assert.equal(moveInterval(data, game.growth), 197);
+  mergeSettings(data, { difficulty: 2 });
+  assert.equal(moveInterval(data, game.growth), 157);
+  mergeSettings(data, { autoSpeed: false });
+  assert.equal(moveInterval(data, game.growth), 160);
+  mergeSettings(data, { autoSpeed: true });
+  game.restart();
+  assert.equal(moveInterval(data, game.growth), 160);
+  assert.equal(game.score, 0);
 });
 
 test('clock preserves cell progress during speed changes and discards stalls', () => {

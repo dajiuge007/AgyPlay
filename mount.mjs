@@ -72,7 +72,7 @@ export function mount(panel, games, data, save) {
     const width = Math.min(370, innerWidth - 24);
     const left = Math.max(12, Math.min(a.right + 6, innerWidth - width - 12));
     popup.style.cssText = 'position:fixed;z-index:2147483645;overflow:auto;border-radius:20px;border:1px solid var(--border,#ddd);box-shadow:0 14px 44px #0002,0 2px 6px #0001;width:' + width +
-      'px;left:' + left + 'px;bottom:' + (innerHeight - top + 10) + 'px;max-height:' + Math.max(0, top - 22) + 'px';
+      'px;left:' + left + 'px;bottom:' + (innerHeight - top + 10) + 'px;--mg-space:' + Math.max(0, top - 22) + 'px;max-height:var(--mg-space)';
   }
   function toggle() {
     if (view) return close();

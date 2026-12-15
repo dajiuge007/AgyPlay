@@ -10,7 +10,7 @@ export function registerSnake(snake, play) {
         size: 7, body: [10,9,8,15,22,23,24,25,26,33,40,39,38,37,36], food: 12, heading: 1
       }, theme);
     },
-    initialize: (root, data, save, exit) => play(root, snake(), data, save, exit)
+    initialize: (root, data, save, exit, showRate) => play(root, snake(), data, save, exit, showRate)
   };
 }
 
@@ -36,13 +36,15 @@ export function snake(random = Math.random) {
     food = placeFood();
   }
   reset();
+  const initialLength = body.length;
   return {
     size,
     get state() { return state; },
     get body() { return body; },
     get food() { return food; },
     get heading() { return heading; },
-    get score() { return (body.length - 4) * 10; },
+    get growth() { return body.length - initialLength; },
+    get score() { return this.growth * 10; },
     start() { if (state === 'idle') state = 'playing'; },
     pause() { if (state === 'playing') { state = 'paused'; queue = []; } },
     resume() { if (state === 'paused') state = 'playing'; },

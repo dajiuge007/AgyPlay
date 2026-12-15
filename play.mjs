@@ -1,8 +1,8 @@
-import { movementClock } from './speed.mjs';
+import { movementClock, moveInterval } from './speed.mjs';
 import { drawBoard } from './themes.mjs';
 import { messages } from './i18n.mjs';
 
-export function play(root, game, data, save, exit) {
+export function play(root, game, data, save, exit, showRate) {
   const get = id => root.querySelector('#mg-' + id);
   const canvas = get('board');
   const abort = new AbortController();
@@ -23,7 +23,7 @@ export function play(root, game, data, save, exit) {
     get('status').hidden = running;
     get('status').textContent = over
       ? (game.food < 0 ? t.won : t.over) + ' · ' + game.score + t.points : t.paused;
-    get('hint').textContent = over ? t.overHint : running ? t.playHint : t.pauseHint;
+    canvas.setAttribute('aria-description', over ? t.overHint : running ? t.playHint : t.pauseHint);
   }
   function update() {
     get('score').textContent = game.score;
@@ -35,13 +35,14 @@ export function play(root, game, data, save, exit) {
     frame = 0;
     if (game.state !== 'playing') return;
     if (document.hidden || !document.hasFocus() || !root.activeElement) return pause();
-    const moved = clock.advance(now, data.interval);
+    const moved = clock.advance(now, moveInterval(data, game.growth));
     if (moved) {
       previousTail = game.body.at(-1);
       const score = game.score;
       game.step();
       grew = game.score !== score;
       if (grew) {
+        if (data.autoSpeed) showRate(game.growth);
         if (game.score > data.best) save({ best: game.score });
         get('score').textContent = game.score;
         get('best').textContent = data.best;
@@ -65,11 +66,15 @@ export function play(root, game, data, save, exit) {
     else game.start();
     previousTail = null;
     clock.reset(performance.now());
+    showRate(game.growth);
     update();
     canvas.focus({ preventScroll: true });
     frame = requestAnimationFrame(tick);
   }
   get('action').onclick = () => game.state === 'playing' ? pause() : run();
+  canvas.onclick = () => {
+    if (game.state !== 'gameover') get('action').click();
+  };
   get('restart').onclick = () => run(true);
   get('exit').onclick = exit;
   root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) pause(); }, options);
@@ -86,6 +91,7 @@ export function play(root, game, data, save, exit) {
   run();
   return {
     get state() { return game.state; },
+    get growth() { return game.growth; },
     turn: game.turn,
     draw,
     localize,

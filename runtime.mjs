@@ -2,12 +2,12 @@ import { mount } from './mount.mjs';
 import { panel } from './panel.mjs';
 import { play } from './play.mjs';
 import { registerSnake, snake } from './snake.mjs';
-import { presets, movementClock } from './speed.mjs';
+import { presets, movementClock, moveInterval } from './speed.mjs';
 import { themes, themeStyles, drawBoard } from './themes.mjs';
 import { shortcuts } from './shortcuts.mjs';
 import { messages, resolveLanguage } from './i18n.mjs';
 
-export const defaults = { best: 0, difficulty: 1, interval: presets[1], theme: 'pixel', language: 'auto' };
+export const defaults = { best: 0, difficulty: 1, interval: presets[1], theme: 'pixel', language: 'auto', autoSpeed: false };
 
 export function mergeSettings(current, change) {
   const { best, difficulty, interval, theme, language } = change ?? {};
@@ -21,6 +21,7 @@ export function mergeSettings(current, change) {
   }
   if (typeof theme === 'string' && Object.hasOwn(themes, theme)) current.theme = theme;
   if (['auto', 'zh', 'en'].includes(language)) current.language = language;
+  if (typeof change?.autoSpeed === 'boolean') current.autoSpeed = change.autoSpeed;
   return current;
 }
 
@@ -32,6 +33,7 @@ export function script(settings) {
     const themeStyles = ${JSON.stringify(themeStyles)};
     const drawBoard = ${drawBoard};
     const movementClock = ${movementClock};
+    const moveInterval = ${moveInterval};
     const shortcuts = ${shortcuts};
     const messages = ${JSON.stringify(messages)};
     const resolveLanguage = ${resolveLanguage};
