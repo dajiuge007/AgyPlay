@@ -1,3 +1,4 @@
+// Animate Snake between cells and handle pause, resume and restart.
 import { movementClock, moveInterval } from './speed.mjs';
 import { drawBoard } from './themes.mjs';
 import { messages } from './i18n.mjs';
