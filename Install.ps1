@@ -1,3 +1,4 @@
+# Check the package and update only the files in the installation list.
 param([switch]$Shortcut, [switch]$Quick, [switch]$CheckOnly)
 $ErrorActionPreference = 'Stop'
 $plugin = 'agy-powertools-mods-mini-games'
