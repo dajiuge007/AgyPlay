@@ -1,7 +1,7 @@
 {
   "name": "agy-powertools-mods-mini-games",
   "displayName": "Antigravity Mini Games",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "author": "AgyPlay",
   "description": "Play Snake, Tetris, 2048 and Minesweeper in Antigravity Desktop with local scores and settings."
 }
