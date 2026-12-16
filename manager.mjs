@@ -1,3 +1,4 @@
+// Route actions to the active game and release it on return to the lobby.
 import { panel } from './panel.mjs';
 
 // One panel and at most one live session per mounted entry.
