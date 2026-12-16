@@ -1,3 +1,4 @@
+// Define panel styles and draw the Snake board and theme previews.
 export const themes = {
   pixel: { zh: '像素', en: 'Pixel' },
   retro: { zh: '复古', en: 'Retro' },
