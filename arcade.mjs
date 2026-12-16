@@ -1,3 +1,4 @@
+// Share scheduling, gestures and pause controls across Tetris, 2048 and Minesweeper.
 import { messages } from './i18n.mjs';
 
 // New games repaint on input or a scheduled step. Snake keeps its interpolated loop.
