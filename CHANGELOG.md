@@ -1,8 +1,11 @@
 # AgyPlay changelog
 
+**English** · [简体中文](CHANGELOG.zh-CN.md)
+
 ## Unreleased
 
 - Added the [MIT License](LICENSE) and linked the LINUX DO community in both READMEs.
+- Added a Simplified Chinese changelog. Each README links to the changelog in its own language.
 
 ## Public releases
 
