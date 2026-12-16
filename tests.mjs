@@ -545,7 +545,7 @@ test('registry: four distinct games have translated cards and serializable initi
 });
 
 test('LCD settings migrate once per game while new Pixel choices survive reloads', () => {
-  assert.deepEqual(Object.keys(themes),['pixel','retro','classic','neon','minimal']);
+  assert.deepEqual(Object.keys(themes),['retro','pixel','classic','neon','minimal']);
   assert.deepEqual(themes.retro,{zh:'复古',en:'Retro'});
   const fresh=loadSuite();
   assert.ok([fresh,...Object.values(fresh.games)].every(g=>g.theme==='pixel'));
