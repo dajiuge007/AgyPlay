@@ -1,5 +1,5 @@
 // Validate saved preferences and assemble the script for each window.
-import { mount } from './mount.mjs';
+import { mount, watchTask } from './mount.mjs';
 import { panel } from './panel.mjs';
 import { play } from './play.mjs';
 import { registry, gameDefaults } from './registry.mjs';
@@ -31,8 +31,9 @@ export function mergeSettings(current, change) {
 
 export function mergeSuite(data, change) {
   const id = change?.id ?? 'snake';
+  if (id !== 'snake' && (typeof id !== 'string' || !Object.hasOwn(data.games, id))) return data;
+  if (typeof change?.taskPause === 'boolean') data.taskPause = change.taskPause;
   if (id === 'snake') return mergeSettings(data, change);
-  if (typeof id !== 'string' || !Object.hasOwn(data.games, id)) return data;
   const target = data.games[id];
   const { best, difficulty, theme } = change;
   if ('clearSound' in target && typeof change.clearSound === 'boolean') target.clearSound = change.clearSound;
@@ -46,7 +47,8 @@ export function loadSuite(settings) {
   if (typeof settings === 'string') {
     try { settings = JSON.parse(settings); } catch { settings = null; }
   }
-  const data = mergeSettings({ ...defaults, themeVersion: 2, games: structuredClone(gameDefaults) }, settings);
+  const data = mergeSettings({ ...defaults, themeVersion: 2, taskPause: settings?.taskPause !== false,
+    games: structuredClone(gameDefaults) }, settings);
   // Only an explicit pre-split "pixel" selection refers to the LCD theme.
   const legacy = settings?.themeVersion == null;
   if (legacy && settings?.theme === 'pixel') data.theme = 'retro';
@@ -71,6 +73,7 @@ export function script(settings, mountPanel = mount) {
     const shortcuts = ${shortcuts};
     const messages = ${JSON.stringify(messages)};
     const resolveLanguage = ${resolveLanguage};
+    const watchTask = ${watchTask};
     const data = ${JSON.stringify(loadSuite(settings))};
     const mergeSettings = ${mergeSettings};
     const save = patch => {

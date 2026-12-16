@@ -43,7 +43,7 @@ export function panel(root, manager, games, suite, changeLanguage) {
       #mg-controls:not([hidden],.show-options)~ :is(#mg-levels,#mg-toggle){display:none}
       #mg-controls{width:min(100%,max(180px,calc(var(--mg-space) - 48px - var(--mg-options,0px))));margin:auto;user-select:none}
       #mg-controls.show-options{--mg-options:88px}
-      #mg-controls.show-options:has(~ #mg-settings:not([hidden])){--mg-options:230px}
+      #mg-controls.show-options:has(~ #mg-settings:not([hidden])){--mg-options:260px}
       #mg-controls .mg-stats{height:40px;margin:0;padding:0 3px;font-size:13px}
       #mg-controls .mg-stats>span{display:flex;align-items:center;gap:6px}
       #mg-auto-badge,#mg-sound-badge{padding:3px;border-radius:50%;
@@ -57,6 +57,9 @@ export function panel(root, manager, games, suite, changeLanguage) {
       #mg-status{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;
         color:white;background:#0a1e20ee;padding:6px 14px;border-radius:18px;pointer-events:none;font-size:15px}
       #mg-status[hidden]~.mg-actions{display:none}
+      #mg-task-notice{position:absolute;left:50%;bottom:calc(56% + 26px);transform:translateX(-50%);
+        padding:5px 10px;white-space:nowrap;background:var(--accent);color:var(--ink);
+        border-radius:var(--radius);font-size:13px;font-weight:600;pointer-events:none}
       .mg-stage .mg-actions{position:absolute;left:50%;top:calc(44% + 32px);transform:translateX(-50%);
         padding:5px;border-radius:14px;white-space:nowrap;background:var(--card,#fff);color:var(--foreground,#151821);
         box-shadow:0 4px 20px #0003;width:max-content;max-width:100%;flex-wrap:wrap;justify-content:center}
@@ -90,7 +93,7 @@ export function panel(root, manager, games, suite, changeLanguage) {
       #mg-speed:focus-visible,.mg-auto input:focus-visible{outline:2px solid var(--foreground,#151821);outline-offset:2px}
       .mg-auto{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer}
       #mg-base{margin-left:auto;color:var(--muted-foreground,#71717a);font-size:12px}
-      #mg-sound{margin-left:auto}
+      #mg-sound,#mg-task-pause{margin-left:auto}
       .mg-auto input{appearance:none;flex:none;width:32px;height:18px;margin:0;padding:3px;cursor:pointer;
         border-radius:var(--radius);background:var(--rail);box-shadow:inset 0 0 0 1px var(--outline)}
       .mg-auto input::before{content:'';display:block;width:12px;height:12px;border-radius:var(--radius);background:var(--off-dot,#fff)}
@@ -157,6 +160,7 @@ export function panel(root, manager, games, suite, changeLanguage) {
         <div class="mg-stage">
           <canvas id="mg-board" tabindex="0" width="400" height="400"></canvas>
           <span id="mg-status" role="status"></span>
+          <span id="mg-task-notice" role="status" data-label="taskDone" hidden></span>
         </div>
         <p id="mg-details"></p>
         <p id="mg-instructions"></p>
@@ -171,6 +175,9 @@ export function panel(root, manager, games, suite, changeLanguage) {
         </label>
         <label class="mg-auto" hidden><span data-label="clearSound"></span>
           <input type="checkbox" role="switch" id="mg-sound">
+        </label>
+        <label class="mg-auto"><span data-label="taskPause"></span>
+          <input type="checkbox" role="switch" id="mg-task-pause">
         </label>
       </div>
       <button id="mg-toggle" aria-expanded="false" aria-controls="mg-settings">
@@ -251,6 +258,7 @@ export function panel(root, manager, games, suite, changeLanguage) {
     slider.parentElement.hidden = get('auto').parentElement.hidden = !selected.speed;
     get('sound').parentElement.hidden = !selected.playClear;
     get('sound').checked = data.clearSound === true;
+    get('task-pause').checked = suite.taskPause;
     get('sound-badge').hidden = !selected.playClear || !data.clearSound;
     if (selected.speed) {
       slider.value = slowest - data.interval;
@@ -302,6 +310,10 @@ export function panel(root, manager, games, suite, changeLanguage) {
       refresh();
     (manager.active ? canvas : get('action')).focus({ preventScroll: true });
   };
+  get('task-pause').onchange = event => {
+    save({ taskPause: event.target.checked });
+    (manager.active ? canvas : get('action')).focus({ preventScroll: true });
+  };
   for (const id of Object.keys(themes)) {
     const button = document.createElement('button');
     button.value = id;
@@ -334,6 +346,7 @@ export function panel(root, manager, games, suite, changeLanguage) {
     controls.hidden = get('exit').hidden = false;
     canvas.parentElement.append(get('action').parentElement);
     manager.start(showRate, visible => {
+      get('task-notice').hidden = true;
       controls.classList.toggle('show-options', visible);
       expand(false);
     });
@@ -361,6 +374,7 @@ export function panel(root, manager, games, suite, changeLanguage) {
   get('action').focus({ preventScroll: true });
   return {
     localize,
+    notifyTaskFinished() { get('task-notice').hidden = false; },
     focusCard(game) {
       select(game);
       cards.get(game).focus();

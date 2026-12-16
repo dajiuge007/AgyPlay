@@ -553,7 +553,7 @@ test('LCD settings migrate once per game while new Pixel choices survive reloads
     games:{cascade:{theme:'pixel',best:442,difficulty:2},merge:{theme:'neon',best:2048},mines:{theme:'pixel',difficulty:1}}};
   const migrated=loadSuite(saved);
   assert.equal(saved.theme,'pixel');
-  assert.deepEqual(migrated,{...saved,themeVersion:2,theme:'retro',games:{
+  assert.deepEqual(migrated,{...saved,themeVersion:2,taskPause:true,theme:'retro',games:{
     cascade:{...saved.games.cascade,theme:'retro',clearSound:false},merge:saved.games.merge,mines:{theme:'retro',difficulty:1,best:0}}});
   assert.deepEqual(loadSuite(JSON.stringify(migrated)),migrated);
   for(const id of ['snake','cascade','merge','mines'])mergeSuite(migrated,{id,theme:'pixel'});
@@ -563,6 +563,19 @@ test('LCD settings migrate once per game while new Pixel choices survive reloads
   assert.equal(partial.theme,'minimal');
   assert.equal(partial.games.merge.theme,'retro');
   assert.equal(partial.games.mines.theme,'pixel');
+});
+
+test('AI completion pause defaults on and is shared across all four games', () => {
+  const suite=loadSuite();
+  assert.equal(suite.taskPause,true);
+  assert.equal(loadSuite({taskPause:'false'}).taskPause,true);
+  for(const id of ['snake','cascade','merge','mines']){
+    mergeSuite(suite,{id,taskPause:false});
+    for(const value of [1,'true',null])mergeSuite(suite,{id,taskPause:value});
+    assert.deepEqual(loadSuite(JSON.stringify(suite)),{...loadSuite(),taskPause:false});
+    mergeSuite(suite,{id,taskPause:true});
+    assert.deepEqual(suite,loadSuite());
+  }
 });
 
 test('line clear sound defaults off, validates booleans and persists only for blocks', () => {
@@ -591,8 +604,9 @@ test('suite: old save, simultaneous records, independent preferences, corrupted 
   for(const id of ['toString','__proto__','constructor','invalid'])mergeSuite(data,{id,best:3900});
   const reloaded=loadSuite(JSON.stringify(data));
   assert.deepEqual(reloaded,data);
-  const {games,themeVersion,...legacy}=reloaded;
+  const {games,themeVersion,taskPause,...legacy}=reloaded;
   assert.equal(themeVersion,2);
+  assert.equal(taskPause,true);
   assert.deepEqual(legacy,old);
   assert.deepEqual(loadSuite('{"broken'),loadSuite());
   assert.deepEqual(loadSuite({games:{merge:{best:-1,theme:123},mines:null}}),loadSuite());

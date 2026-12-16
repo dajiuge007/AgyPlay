@@ -35,6 +35,11 @@ export function gameManager(root, close, games, data, persist, changeLanguage) {
       if (active) return;
       active = selected.initialize(root, settings(selected), save, back, showRate, showOptions);
     },
+    taskFinished() {
+      if (!data.taskPause || active?.state !== 'playing') return;
+      active.pause();
+      view.notifyTaskFinished();
+    },
     updateScores(scores) {
       for (const game of games) {
         const value = scores[game.id];

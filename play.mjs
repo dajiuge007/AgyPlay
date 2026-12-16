@@ -95,6 +95,7 @@ export function play(root, game, data, save, exit, showRate, showOptions) {
     get state() { return game.state; },
     get growth() { return game.growth; },
     turn: game.turn,
+    pause,
     draw,
     localize,
     destroy() {

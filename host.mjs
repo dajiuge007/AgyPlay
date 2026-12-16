@@ -98,7 +98,7 @@ async function start() {
           let state;
           if (client && client.origin === page.origin) {
             const scores = Object.fromEntries(Object.entries(data.games).map(([id, game]) => [id, game.best]));
-            state = await client.evaluate('typeof window.__ptmodMiniSave === "function" && window.__ptmodMiniGames?.heartbeat(' + data.best + ',' + JSON.stringify(data.language) + ',' + JSON.stringify(scores) + ')');
+            state = await client.evaluate('typeof window.__ptmodMiniSave === "function" && window.__ptmodMiniGames?.heartbeat(' + data.best + ',' + JSON.stringify(data.language) + ',' + JSON.stringify(scores) + ',' + data.taskPause + ')');
           }
           if (!state) {
             await remove(key);

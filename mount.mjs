@@ -1,6 +1,52 @@
 // Attach the gamepad button and track changes to the composer layout.
 import { messages, resolveLanguage } from './i18n.mjs';
 
+// Only the current turn's enabled response toolbar signals idle. Subagents
+// can finish, and the composer can swap buttons, while the main task runs.
+export function watchTask(anchor, complete) {
+  const thread = anchor.closest('[data-testid="conversation-view"]');
+  if (!thread) return;
+  const route = location.pathname;
+  const id = thread.dataset.cascadeId;
+  const cancel = '[data-testid="input-cancel-button"]';
+  let running = false, canceled = false;
+  function check() {
+    if (!thread.isConnected || !thread.contains(anchor) || location.pathname !== route ||
+        thread.dataset.cascadeId !== id) {
+      running = false;
+      return;
+    }
+    if (anchor.querySelector(cancel)) {
+      running = true;
+      return;
+    }
+    if (!running) return;
+    if (canceled) {
+      running = canceled = false;
+      return;
+    }
+    if (anchor.querySelector('[data-testid="send-button-loading"],[data-testid="send-button-pending"]') ||
+        !anchor.querySelector('[data-testid="send-button"],[data-testid="voice-start-button"]')) return;
+    const turn = thread.querySelector('[data-turn-content="latest"]');
+    const toolbar = turn?.querySelector('[data-testid="cascade-system-message-toolbar"]');
+    if (!toolbar || toolbar.closest('fieldset[disabled]')) return;
+    running = false;
+    if (turn.querySelector('[data-testid="agent-response"]') &&
+        !turn.querySelector('[data-testid="planner-response-debug-error"]')) complete();
+  }
+  function onCancel(event) {
+    if (event.target.closest(cancel)) canceled = true;
+  }
+  const observer = new MutationObserver(check);
+  observer.observe(thread, { childList: true, subtree: true, attributeFilter: ['disabled', 'data-testid', 'data-turn-content'] });
+  anchor.addEventListener('click', onCancel, true);
+  check();
+  return () => {
+    observer.disconnect();
+    anchor.removeEventListener('click', onCancel, true);
+  };
+}
+
 export function mount(panel, games, data, save) {
   const key = '__ptmodMiniGames';
   window[key]?.stop();
@@ -25,7 +71,7 @@ export function mount(panel, games, data, save) {
   const button = icon.querySelector('button');
   const popup = document.createElement('ptmod-mini-panel');
   const root = popup.attachShadow({ mode: 'open' });
-  let editor, footer, model, right, anchor, view, previous, frame, lease;
+  let editor, footer, model, right, anchor, view, previous, frame, lease, unwatch;
   let route = location.pathname;
 
   function syncLanguage(mode = data.language) {
@@ -39,6 +85,8 @@ export function mount(panel, games, data, save) {
   }
   function close(restore = true) {
     if (!view) return;
+    unwatch?.();
+    unwatch = null;
     const focused = document.activeElement === popup || document.activeElement === entry;
     view.destroy();
     view = null;
@@ -86,6 +134,7 @@ export function mount(panel, games, data, save) {
       syncLanguage(language);
       save({ language });
     });
+    unwatch = watchTask(anchor, view.taskFinished);
   }
   entry.addEventListener('pointerdown', e => {
     if (!view) previous = document.activeElement;
@@ -105,7 +154,7 @@ export function mount(panel, games, data, save) {
     )].find(el => el.getBoundingClientRect().width && !el.closest('[role="dialog"],[data-testid="subagent-tab-conversation"],[data-testid="user-input-step"]'));
     const card = input?.closest('.surface-composer-card,[data-testid="agent-input-box"]');
     const picker = card?.querySelector('[data-testid="model-selector-trigger"],button[aria-label^="Select model"]');
-    const mode = card?.querySelector('[data-testid="permissions-selector-trigger"],button[aria-label^="Agent permissions"],[data-testid="voice-start-button"],[data-testid="send-button"]');
+    const mode = card?.querySelector('[data-testid="permissions-selector-trigger"],button[aria-label^="Agent permissions"],[data-testid="voice-start-button"],[data-testid="send-button"],[data-testid="input-cancel-button"]');
     let bar = picker?.closest('.agy-composer-footer,[role="toolbar"]');
     if (!bar && picker && mode) {
       bar = picker.parentElement;
@@ -158,8 +207,12 @@ export function mount(panel, games, data, save) {
     entry.remove();
     delete window[key];
   }
-  function heartbeat(best, language, scores) {
+  function heartbeat(best, language, scores, taskPause) {
     syncLanguage(language);
+    if (typeof taskPause === 'boolean' && data.taskPause !== taskPause) {
+      data.taskPause = taskPause;
+      if (view) root.getElementById('mg-task-pause').checked = taskPause;
+    }
     if (best > data.best) {
       data.best = best;
       const record = root.querySelector('#mg-lobby-best');

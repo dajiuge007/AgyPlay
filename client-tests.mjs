@@ -5,7 +5,7 @@ import { connect, discover } from './cdp.mjs';
 import { loadSuite, mergeSuite, script } from './runtime.mjs';
 import { registerCascade } from './cascade.mjs';
 
-function isolated(manage, games, data, save) {
+async function isolated(manage, games, data, save) {
   const host = document.createElement('ptmod-mini-panel');
   const root = host.attachShadow({ mode:'open' });
   host.lang = 'zh';
@@ -29,6 +29,93 @@ function isolated(manage, games, data, save) {
     task.fn();
   }
   let view, rounds=0, closed=0;
+  async function taskChecks(index, lang) {
+    // Keep simulated composer events inside this test's shadow root.
+    const thread = document.createElement('div');
+    thread.dataset.testid = 'conversation-view';
+    thread.dataset.cascadeId = 'demo';
+    thread.innerHTML = '<div data-turn-content="latest"><div data-testid="agent-response"></div>' +
+      '<fieldset><div data-testid="cascade-system-message-toolbar"></div></fieldset></div>' +
+      '<div><button data-testid="voice-start-button"></button></div>';
+    root.append(thread);
+    const anchor = thread.lastElementChild, control = anchor.firstElementChild;
+    const toolbar = thread.querySelector('fieldset');
+    const notice = get('task-notice'), toggle = get('task-pause');
+    const score = get('score').textContent;
+    function run() {
+      toolbar.disabled = true;
+      control.dataset.testid = 'input-cancel-button';
+    }
+    function done() {
+      toolbar.disabled = false;
+      control.dataset.testid = 'voice-start-button';
+    }
+    if (index === 0) run();
+    const unwatch = watchTask(anchor, view.taskFinished);
+    try {
+      check(toggle.checked && notice.hidden, 'completion setting defaults on');
+      if (index !== 0) {
+        done();
+        await Promise.resolve();
+        check(view.state==='playing', 'idle on open');
+        run();
+      }
+      await Promise.resolve();
+      control.dataset.testid = 'send-button';
+      await Promise.resolve();
+      check(view.state==='playing', 'disabled response toolbar');
+      done();
+      await Promise.resolve();
+      check(view.state==='paused' && !notice.hidden && !frames.size && !timers.size, 'AI pause');
+      check(notice.textContent === (lang==='zh'?'AI 任务已完成':'AI task complete'), 'AI notice');
+      check(get('score').textContent===score && get('settings').hidden, 'pause preserves score');
+      get('action').click();
+      done();
+      await Promise.resolve();
+      check(view.state==='playing' && notice.hidden, 'resume without duplicate pause');
+      run();
+      await Promise.resolve();
+      control.click();
+      done();
+      await Promise.resolve();
+      check(view.state==='playing', 'manual cancel');
+      key(index?'p':' ');
+      run();
+      await Promise.resolve();
+      done();
+      await Promise.resolve();
+      check(view.state==='paused' && notice.hidden, 'manual pause stays unchanged');
+      get('toggle').click();
+      toggle.click();
+      check(!data.taskPause && !toggle.checked, 'disable completion pause');
+      get('action').click();
+      run();
+      await Promise.resolve();
+      done();
+      await Promise.resolve();
+      check(view.state==='playing' && notice.hidden, 'disabled completion pause');
+      key(index?'p':' ');
+      get('toggle').click();
+      toggle.click();
+      get('action').click();
+      run();
+      await Promise.resolve();
+      thread.dataset.cascadeId = 'other';
+      done();
+      await Promise.resolve();
+      check(view.state==='playing' && notice.hidden, 'different conversation');
+      thread.dataset.cascadeId = 'demo';
+      run();
+      await Promise.resolve();
+      unwatch();
+      done();
+      await Promise.resolve();
+      check(view.state==='playing', 'detached task observer');
+    } finally {
+      unwatch();
+      thread.remove();
+    }
+  }
   const blocks=games.find(g=>g.id==='cascade');
   let cues=0,contexts=0;
   window.AudioContext=class {
@@ -64,6 +151,7 @@ function isolated(manage, games, data, save) {
           key('Enter');
         } else card.click();
         check(view.state==='playing' && observers===1 && view.selected===game,'start '+game.id);
+        if (cycle < 2) await taskChecks(index,lang);
         check(get('sound').parentElement.hidden===(game.id!=='cascade'),'sound switch scope');
         const speaker=get('sound-badge');
         check(speaker.hidden===!(game.id==='cascade' && cycle%2),'speaker visibility at start');
