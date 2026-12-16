@@ -1,3 +1,4 @@
+// Run one host per user, reconnect to windows and persist game data.
 import { createConnection, createServer } from 'node:net';
 import { once } from 'node:events';
 import { homedir } from 'node:os';
