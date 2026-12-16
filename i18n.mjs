@@ -1,3 +1,4 @@
+// Resolve the interface language and supply translated labels and hints.
 export const messages = {
   zh: {
     title: '小游戏', language: '界面语言', auto: '跟随 Antigravity', close: '关闭',
