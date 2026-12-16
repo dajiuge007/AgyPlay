@@ -7,6 +7,16 @@ $files = @('plugin.json','cdp.mjs','host.mjs','runtime.mjs','mount.mjs','panel.m
            'speed.mjs','themes.mjs','shortcuts.mjs','i18n.mjs','manager.mjs','registry.mjs',
            'arcade.mjs','art.mjs','cascade.mjs','merge.mjs','mines.mjs',
            'play.mjs','snake.mjs','Start.ps1','Stop.ps1','Shortcut.ps1','Uninstall.ps1','README.md')
+
+function ConvertTo-AgyPlayVersion([string]$Value) {
+    if ($Value -cnotmatch '^([0-9]+\.[0-9]+\.[0-9]+)(?:-beta\.([0-9]+))?$') {
+        throw "Invalid AgyPlay version: $Value"
+    }
+    # Compare beta numbers numerically and rank the stable release above its betas.
+    $revision = if ($Matches[2]) { [int]$Matches[2] } else { [int]::MaxValue }
+    return [version]"$($Matches[1]).$revision"
+}
+
 foreach ($file in $files) {
     if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot $file) -PathType Leaf)) { throw "Missing $file" }
 }
@@ -47,7 +57,7 @@ if ($installed) {
     }
     $current = Get-Content -Raw -LiteralPath (Join-Path $target 'plugin.json') | ConvertFrom-Json
     $package = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'plugin.json') | ConvertFrom-Json
-    if ($current.name -ne $plugin -or [version]$current.version -gt [version]$package.version) {
+    if ($current.name -ne $plugin -or (ConvertTo-AgyPlayVersion $current.version) -gt (ConvertTo-AgyPlayVersion $package.version)) {
         throw 'Installation mismatch or newer version already installed. No files were changed.'
     }
 }

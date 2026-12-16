@@ -2,7 +2,12 @@
 
 [English](CHANGELOG.md) · **简体中文**
 
-## 尚未发布
+## 预发布版本
+
+### [v0.7.0-beta.1](https://github.com/dajiuge007/AgyPlay/releases/tag/v0.7.0-beta.1) · 2026-12-16
+
+- 四款游戏默认开启「AI 任务完成时暂停并提醒」。检测到当前对话的任务完成后，游戏会自动暂停并显示「AI 任务已完成」。可以手动继续游戏，也可以在设置中关闭此功能。
+- Windows 安装器在检查升级时支持识别 Beta 版本号。
 
 - 新增 [MIT 开源许可证](LICENSE)，并在中英文 README 中添加 LINUX DO 社区友链。
 - 新增简体中文更新日志。中英文 README 分别链接到对应语言的更新日志。

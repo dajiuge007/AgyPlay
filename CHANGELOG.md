@@ -2,7 +2,12 @@
 
 **English** · [简体中文](CHANGELOG.zh-CN.md)
 
-## Unreleased
+## Prereleases
+
+### [v0.7.0-beta.1](https://github.com/dajiuge007/AgyPlay/releases/tag/v0.7.0-beta.1) · 2026-12-16
+
+- All four games now pause and show “AI task complete” when AgyPlay detects that the current Antigravity task has finished. Resume when ready. Turn off **Pause and notify when AI finishes** in Settings to keep playing uninterrupted.
+- The Windows installer now recognizes beta version numbers when checking for upgrades.
 
 - Added the [MIT License](LICENSE) and linked the LINUX DO community in both READMEs.
 - Added a Simplified Chinese changelog. Each README links to the changelog in its own language.
