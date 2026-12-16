@@ -1,3 +1,4 @@
+# Remove known plugin files and leave saves and unrelated files in place.
 $ErrorActionPreference = 'Stop'
 $plugin = 'agy-powertools-mods-mini-games'
 $target = Join-Path $HOME ".gemini\config\plugins\$plugin"
