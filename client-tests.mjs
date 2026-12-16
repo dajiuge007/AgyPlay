@@ -1,3 +1,4 @@
+// Exercise game switching in an isolated panel with in-memory saves.
 // Opt-in smoke test. No Runtime binding, host keyboard events or installed save writes.
 import assert from 'node:assert/strict';
 import { connect, discover } from './cdp.mjs';
