@@ -1,3 +1,4 @@
+// Pair each game factory with its model in lobby order.
 import { registerSnake, snake } from './snake.mjs';
 import { registerCascade, cascade } from './cascade.mjs';
 import { registerMerge, mergeGrid } from './merge.mjs';
