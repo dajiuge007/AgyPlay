@@ -1,3 +1,4 @@
+// Render the lobby cards, score display and game-specific controls.
 import { themes, themeStyles, drawBoard } from './themes.mjs';
 import { shortcuts } from './shortcuts.mjs';
 import { messages } from './i18n.mjs';
