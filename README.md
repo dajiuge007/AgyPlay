@@ -4,7 +4,7 @@
 
 **Play a quick game while Antigravity works.** Click the gamepad beside the model picker to open Snake, Tetris, 2048 or Minesweeper. Press `Esc` to return to the lobby, then press it again to get back to your conversation.
 
-[**Download for Windows**](https://github.com/dajiuge007/AgyPlay/releases/latest/download/AgyPlay-Windows.zip) · [Release notes](https://github.com/dajiuge007/AgyPlay/releases) · [Report an issue](https://github.com/dajiuge007/AgyPlay/issues)
+[**Download for Windows**](https://github.com/dajiuge007/AgyPlay/releases/latest/download/AgyPlay-Windows.zip) · [Releases](https://github.com/dajiuge007/AgyPlay/releases) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/dajiuge007/AgyPlay/issues)
 
 AgyPlay is a third-party plugin for Google Antigravity Desktop. All four games run inside the current window, with five themes, English and Chinese menus, and local high scores. Playing requires no extra account or model calls. AgyPlay leaves the Antigravity program files untouched.
 
@@ -200,6 +200,7 @@ Shortcuts work only in the panel. A focused slider keeps its keyboard controls. 
 | --- | --- |
 | [`docs/screenshots/`](docs/screenshots/) | Preview the toolbar, lobby, games and themes in both languages. |
 | [`docs/gameplay.mp4`](docs/gameplay.mp4) | Watch a silent gameplay recording of all four games. |
+| [`CHANGELOG.md`](CHANGELOG.md) | Track changes across public releases and archived milestones. |
 | [`LICENSE`](LICENSE) | Read the MIT license terms for AgyPlay. |
 | [`.gitattributes`](.gitattributes) | Check out Windows launchers with CRLF and keep modules and documentation on LF. |
 | [`.gitignore`](.gitignore) | Keep local saves, environment files and packaged downloads out of Git. |
