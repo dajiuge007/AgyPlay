@@ -3,6 +3,7 @@ setlocal
 title AgyPlay - Uninstall
 echo This stops Mini Games and removes AgyPlay. Scores and settings are kept.
 echo Finish your current game first.
+rem Require confirmation before running the packaged uninstaller.
 "%SystemRoot%\System32\choice.exe" /C YN /N /M "Uninstall AgyPlay? [Y/N] "
 if errorlevel 2 exit /b 0
 if not errorlevel 1 exit /b 1
