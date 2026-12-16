@@ -1,3 +1,4 @@
+// Handle game keys inside the panel while preserving text editing.
 export function shortcuts(root, current, action, close, signal, manager) {
   root.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
