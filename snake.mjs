@@ -1,3 +1,4 @@
+// Apply queued turns, place fruit and check wall and tail collisions.
 import { drawBoard } from './themes.mjs';
 
 export function registerSnake(snake, play) {
