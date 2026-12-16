@@ -1,3 +1,4 @@
+// Handle falling pieces, row clears, scoring and optional sound effects.
 import { surface } from './art.mjs';
 
 export function cascade(data = {}, random = Math.random) {
