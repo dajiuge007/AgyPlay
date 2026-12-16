@@ -1,11 +1,15 @@
-# Local release archives and machine-specific acceptance notes
+# Release archives and local acceptance notes
 *.zip
 TESTING.md
+
+# Shortcuts, game data and local configuration
 *.lnk
 snake.json
 *.log
 .env
 .env.*
+
+# Dependencies and Windows metadata
 node_modules/
 Thumbs.db
 Desktop.ini
