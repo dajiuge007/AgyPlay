@@ -1,3 +1,4 @@
+// Attach the gamepad button and track changes to the composer layout.
 import { messages, resolveLanguage } from './i18n.mjs';
 
 export function mount(panel, games, data, save) {
