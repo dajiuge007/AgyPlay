@@ -1,3 +1,4 @@
+# Check out Windows launchers with CRLF and keep modules and documentation on LF.
 * text=auto
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
