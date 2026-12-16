@@ -4,7 +4,7 @@
 
 **在 Antigravity 等待任务完成时，随手玩一局小游戏。** 点击输入框里模型选择器旁的手柄，就能打开贪吃蛇、俄罗斯方块、2048 和扫雷。按 `Esc` 返回大厅，再按一次关闭面板，继续工作。
 
-[**下载 Windows 安装包**](https://github.com/dajiuge007/AgyPlay/releases/latest/download/AgyPlay-Windows.zip) · [版本记录](https://github.com/dajiuge007/AgyPlay/releases) · [反馈问题](https://github.com/dajiuge007/AgyPlay/issues)
+[**下载 Windows 安装包**](https://github.com/dajiuge007/AgyPlay/releases/latest/download/AgyPlay-Windows.zip) · [历史版本](https://github.com/dajiuge007/AgyPlay/releases) · [更新日志（英文）](CHANGELOG.md) · [反馈问题](https://github.com/dajiuge007/AgyPlay/issues)
 
 AgyPlay 是为 Google Antigravity Desktop 制作的第三方插件。它在当前窗口内运行，支持中文和英文，分数和偏好保存在本机。小游戏无需额外账号，不调用模型，也不改写 Antigravity 的程序文件。
 
@@ -175,6 +175,7 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 | --- | --- |
 | [`docs/screenshots/`](docs/screenshots/) | Preview the toolbar, lobby, games and themes in both languages. |
 | [`docs/gameplay.mp4`](docs/gameplay.mp4) | Watch a silent gameplay recording of all four games. |
+| [`CHANGELOG.md`](CHANGELOG.md) | Track changes across public releases and archived milestones. |
 | [`LICENSE`](LICENSE) | Read the MIT license terms for AgyPlay. |
 | [`.gitattributes`](.gitattributes) | Check out Windows launchers with CRLF and keep modules and documentation on LF. |
 | [`.gitignore`](.gitignore) | Keep local saves, environment files and packaged downloads out of Git. |
