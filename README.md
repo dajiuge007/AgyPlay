@@ -1,76 +1,81 @@
 # AgyPlay
 
-**在 Antigravity 等待任务完成时，随手玩一局小游戏。** 点击输入框里模型选择器旁的手柄，就能打开贪吃蛇、俄罗斯方块、2048 和扫雷。按 `Esc` 返回大厅，再按一次关闭面板，继续工作。
+**English** · [简体中文](https://github.com/dajiuge007/AgyPlay/blob/main/README.zh-CN.md)
 
-[**下载 Windows 安装包**](https://github.com/legend-yx/AgyPlay/releases/latest/download/AgyPlay-Windows.zip) · [版本记录](https://github.com/legend-yx/AgyPlay/releases) · [English quick start](#english-quick-start) · [反馈问题](https://github.com/legend-yx/AgyPlay/issues)
+**Play a quick game while Antigravity works.** Click the gamepad beside the model picker to open Snake, Tetris, 2048 or Minesweeper. Press `Esc` to return to the lobby, then press it again to get back to your conversation.
 
-AgyPlay 是为 Google Antigravity Desktop 制作的第三方插件。它在当前窗口内运行，支持中文和英文，分数和偏好保存在本机。小游戏无需额外账号，不调用模型，也不改写 Antigravity 的程序文件。
+[**Download for Windows**](https://github.com/dajiuge007/AgyPlay/releases/latest/download/AgyPlay-Windows.zip) · [Release notes](https://github.com/dajiuge007/AgyPlay/releases) · [Report an issue](https://github.com/dajiuge007/AgyPlay/issues)
 
-## 快速安装
+AgyPlay is a third-party plugin for Google Antigravity Desktop. All four games run inside the current window, with five themes, English and Chinese menus, and local high scores. Playing requires no extra account or model calls. AgyPlay leaves the Antigravity program files untouched.
 
-适用于 **Windows** 上按默认路径安装的 **Antigravity Desktop**。需要 [Node.js 22.4 或更高版本](https://nodejs.org/zh-cn/download)，已安装的用户可以直接开始。无需 Git、npm、编译或管理员权限。
+## Install on Windows
 
-1. 等当前任务完成，按 **Ctrl + Q** 并确认 **Quit**，完全退出 Antigravity。
-2. [下载 AgyPlay-Windows.zip](https://github.com/legend-yx/AgyPlay/releases/latest/download/AgyPlay-Windows.zip)，右键选择「全部解压」，打开解压后的文件夹，双击 **`Install.cmd`**。
-3. 双击桌面上的 **Antigravity + AgyPlay**。进入普通对话窗口，点击模型选择器右侧的 **🎮**。
+You'll need **Antigravity Desktop** in its default location and [Node.js 22.4 or later](https://nodejs.org/en/download). You can install AgyPlay without Git, npm, a build step or administrator rights.
 
-首次安装只新增一个桌面入口，原来的 Antigravity 快捷方式保持不变。安装成功后可关闭安装窗口，无需保持终端运行。
+1. Let any active tasks finish. Press **Ctrl + Q** and confirm **Quit** to exit Antigravity completely.
+2. [Download AgyPlay-Windows.zip](https://github.com/dajiuge007/AgyPlay/releases/latest/download/AgyPlay-Windows.zip). Right-click the ZIP, choose **Extract All**, then double-click **`Install.cmd`** in the extracted folder.
+3. Open **Antigravity + AgyPlay** from your desktop. In a regular chat window, click **🎮** to the right of the model picker.
 
-> **使用前请了解**　专用入口会以随机端口开启本机调试连接（CDP），仅监听 `127.0.0.1`。同一台电脑上的其他进程也可能通过该端口访问渲染页面。请只在可信设备上使用，不要转发端口。完全退出客户端后端口随之关闭。
+The first installation adds a separate desktop shortcut and leaves the original Antigravity shortcut in place. You can close the installer when it finishes.
 
-## 快速上手
+> **Local debugging**
+>
+> The launcher opens a Chrome DevTools Protocol (CDP) connection on a random port bound to `127.0.0.1`. Other processes on the same computer may be able to access the page through that port. Use AgyPlay only on a trusted computer and keep the port local. Quitting Antigravity completely closes the port.
 
-| 游戏 | 主要操作 | 暂停 |
+## Play a game
+
+Click a game card to start immediately. To adjust the settings first, use ↑ or ↓ to select a game, open **Settings**, then press **Enter** to play.
+
+| Game | Controls | Pause |
 | --- | --- | --- |
-| 贪吃蛇 | 方向键或 WASD 转向，可调速度和动态加速 | 空格或点击棋盘 |
-| 俄罗斯方块 | ← → 移动，↑ 旋转，↓ 软降，空格速降，C 暂存 | P |
-| 2048 | 方向键、WASD 或滑动合并，U 撤销 | P |
-| 扫雷 | 左键揭开，右键或长按插旗 | P |
+| Snake | Arrow keys or WASD to steer | Space or click the board |
+| Tetris | ← → to move, ↑ to rotate, ↓ to soft drop, Space to hard drop, C to hold | P |
+| 2048 | Arrow keys, WASD or swipe to slide tiles, U to undo | P |
+| Minesweeper | Left-click to reveal, right-click or press and hold to flag | P |
 
-- **先调设置再开始**　用 ↑ ↓ 选中游戏，展开「设置」选择风格或难度，按 Enter 开始。直接点击游戏卡片会立即开局。
-- **切换外观**　每款游戏独立记住像素、复古、经典、霓虹或极简风格。暂停后也能调整。俄罗斯方块的消行音效默认关闭。
-- **切换语言**　大厅右上角可选「跟随 Antigravity」「中文」或 English。
-- **退出对局**　按 Esc 返回大厅会结束本局。最高分与设置保留，未完成的棋盘不会恢复。
+- **Themes** — Each game remembers its own choice of Pixel, Retro, Classic, Neon or Minimal. You can switch themes while paused.
+- **Language** — Use the menu in the upper-right corner of the lobby to choose **Follow Antigravity**, **中文** or **English**.
+- **Leaving a game** — Pressing `Esc` ends the round and returns you to the lobby. AgyPlay keeps your high scores and preferences. An unfinished board cannot be resumed.
 
-## 更新和卸载
+## Update or uninstall
 
-**更新**　完全退出 Antigravity，下载并解压新版，双击新版的 `Install.cmd`。安装器会更新插件文件，保留存档。曾将原桌面图标配置为联动启动的用户，可继续使用该图标。
+**Update** — Quit Antigravity completely, extract the latest ZIP and double-click the new `Install.cmd`. Your scores and settings carry over. If you configured the original Antigravity shortcut to launch both apps, you can keep using it.
 
-**卸载**　结束当前对局，在解压后的安装包中双击 `Uninstall.cmd`，按 Y 确认。卸载会停止小游戏服务、移除专用快捷方式，并恢复仍由插件管理的原快捷方式。若已删除安装包，可重新下载。要关闭本次启动的调试端口，还需完整退出 Antigravity。
+**Uninstall** — Finish your game, double-click `Uninstall.cmd` in the extracted folder and press `Y` to confirm. Download the ZIP again if you deleted it. The uninstaller stops AgyPlay, removes its separate shortcut and restores any original shortcuts it still manages. Quit Antigravity to close the debugging port.
 
-| 本机内容 | 位置 |
+| Local data | Location |
 | --- | --- |
-| 插件文件 | `%USERPROFILE%\.gemini\config\plugins\agy-powertools-mods-mini-games` |
-| 分数、语言和游戏设置 | `%USERPROFILE%\.gemini\antigravity\plugin_data\agy-powertools-mods-mini-games\snake.json` |
+| Plugin files | `%USERPROFILE%\.gemini\config\plugins\agy-powertools-mods-mini-games` |
+| Scores, language and game settings | `%USERPROFILE%\.gemini\antigravity\plugin_data\agy-powertools-mods-mini-games\snake.json` |
 
-存档不会随卸载删除。迁移电脑时，先停止小游戏服务，再复制上表中的 `snake.json`。
+Uninstalling keeps your save file. To move your progress to another computer, stop AgyPlay before copying `snake.json` to the same location on the new machine.
 
-## 常见问题
+## Troubleshooting
 
-**启动后没看到手柄？**　先确认使用了带 AgyPlay 的入口。若客户端已在后台运行，请等任务完成后按 Ctrl + Q 退出，再从专用入口启动。进入普通对话页，稍等几秒并尝试加宽窗口。登录页、子代理输入框、IDE 和网页端不在支持范围内。
+**Where is the gamepad?**
 
-**提示缺少 Node.js？**　安装 [Node.js LTS](https://nodejs.org/zh-cn/download) 后重新双击 `Install.cmd`。安装器不会代你下载依赖。
+If Antigravity was already running in the background, let your tasks finish, quit with **Ctrl + Q** and reopen it through **Antigravity + AgyPlay**. Open a regular chat, wait a few seconds and try widening the window. The button hides when the toolbar runs out of space.
 
-**Windows 提示脚本受限？**　先确认压缩包来自本项目的 [GitHub Releases](https://github.com/legend-yx/AgyPlay/releases)。检查 ZIP 的「属性」，如有「解除锁定」选项且确认信任该文件，可勾选后重新解压。受组织策略管理的设备请遵循管理员要求。无需修改全局执行策略。
+**The installer can't find Node.js. What should I do?**
 
-**如何单独停止插件？**　在上表的插件目录运行 `Stop.ps1`。只关闭游戏面板不会停止后台服务。遇到客户端更新导致的兼容问题，可在 [Issues](https://github.com/legend-yx/AgyPlay/issues) 附上 Windows、Antigravity 和 Node.js 版本及报错，避免上传聊天内容或凭据。
+Install [Node.js LTS](https://nodejs.org/en/download), then run `Install.cmd` again. The installer does not download dependencies.
 
-## English quick start
+**Why did Windows block a script?**
 
-AgyPlay adds four local games to the model picker toolbar in Antigravity Desktop for Windows. It supports English and Chinese, five visual themes and local high scores.
+Check that the ZIP came from [AgyPlay Releases](https://github.com/dajiuge007/AgyPlay/releases). If you trust the file, open its **Properties**, select **Unblock** if available and extract it again. Follow your administrator's rules on managed devices. You can leave the global PowerShell execution policy unchanged.
 
-1. Install Antigravity Desktop in its default location and [Node.js 22.4+](https://nodejs.org/en/download). Finish any active work and fully quit Antigravity with **Ctrl + Q → Quit**.
-2. [Download the Windows ZIP](https://github.com/legend-yx/AgyPlay/releases/latest/download/AgyPlay-Windows.zip), extract it and double-click **`Install.cmd`**.
-3. Open **Antigravity + AgyPlay** on your desktop. Click the gamepad beside the model picker, then choose Snake, Tetris, 2048 or Minesweeper. Press Esc to return to the lobby and again to close it.
+**How do I stop AgyPlay without quitting Antigravity?**
 
-The launcher enables a random loopback debugging port. Other local processes may access the renderer until Antigravity exits. Use it only on a trusted computer. Run the new installer again to update, or run **`Uninstall.cmd`** and confirm with Y to remove AgyPlay. Your saved scores and preferences are kept.
+Run `.\Stop.ps1` in PowerShell from the plugin folder listed above. Closing the game panel alone leaves the host running.
 
-## 进阶用法
+If an Antigravity update breaks the plugin, [open an issue](https://github.com/dajiuge007/AgyPlay/issues) with your Windows, Antigravity and Node.js versions and the error message. Remove any chat content and credentials before posting.
+
+## Advanced usage
 
 <details>
-<summary>使用原来的 Antigravity 快捷方式，或在 PowerShell 中手动启动</summary>
+<summary>Use the original Antigravity shortcuts or start AgyPlay from PowerShell</summary>
 
-安装后如希望桌面、开始菜单和任务栏的原入口同时启动 AgyPlay，可运行以下命令。它会先备份当前用户的默认快捷方式，跳过带自定义参数的入口，并移除之前创建的独立入口。
+To launch AgyPlay from the existing desktop, Start menu and pinned taskbar shortcuts, run the following commands after installation. The `-Original` option backs up standard shortcuts for the current user and skips shortcuts with custom arguments. The last command removes the separate AgyPlay shortcut.
 
 ```powershell
 $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
@@ -78,75 +83,91 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 & "$mod\Shortcut.ps1" -Remove
 ```
 
-恢复原入口使用 `& "$mod\Shortcut.ps1" -Original -Remove`。重新创建独立入口使用 `& "$mod\Shortcut.ps1"`。如果客户端更新重建了快捷方式，请重新检查入口。脚本不会覆盖已有的原始备份。
+Run `& "$mod\Shortcut.ps1" -Original -Remove` to restore the original shortcuts or `& "$mod\Shortcut.ps1"` to recreate the separate one. Check your shortcuts after a client update. The script keeps any existing original backup.
 
-从源码安装时，在源码根目录打开 PowerShell，按需执行以下命令。
+To install from source, open PowerShell in the repository root.
 
 ```powershell
-.\Install.ps1 -Quick -CheckOnly  # 只检查安装条件
-.\Install.ps1 -Quick             # 与双击安装相同
+.\Install.ps1 -Quick -CheckOnly  # Check prerequisites without installing
+.\Install.ps1 -Quick             # Same setup as Install.cmd
 ```
 
-手动启动时保留终端以查看日志。在另一个终端中可单独停止插件。
+To see live logs, leave this PowerShell session open.
 
 ```powershell
 $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 & "$mod\Start.ps1" -Launch
-# 需要停止时执行
-& "$mod\Stop.ps1"
 ```
 
-默认程序路径为 `%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe`。自定义安装路径可单独执行 `.\Install.ps1`，手动以 `--remote-debugging-address=127.0.0.1 --remote-debugging-port=0` 启动客户端，再运行 `& "$mod\Start.ps1"` 连接。
+To stop AgyPlay, run this in another PowerShell session.
+
+```powershell
+& "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games\Stop.ps1"
+```
+
+The default executable is `%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe`. For a custom installation path, install from source with `.\Install.ps1`, launch the client manually with `--remote-debugging-address=127.0.0.1 --remote-debugging-port=0`, then run `& "$mod\Start.ps1"` using the plugin path above.
 
 </details>
 
 <details>
-<summary>四款游戏的完整规则、难度和计分</summary>
+<summary>Game rules, difficulty and scoring</summary>
 
-### 俄罗斯方块 · Tetris
+### Tetris
 
-游戏使用 10 × 20 棋盘、七种形状与七袋随机生成。方块锁定时一次消除所有满行，上方各行按下方消除的行数整体下移，保留原有空隙。右侧显示下一块、暂存、等级、消行数和连续消行次数。
+Pieces come from a shuffled bag of seven shapes on a 10 × 20 board. When a piece locks, all full rows clear together. Each remaining row drops by the number of cleared rows below it, preserving gaps. The sidebar shows the next piece, held piece, level, cleared lines and combo count. The game ends when the next piece cannot enter the board.
 
-满行会高亮，从中间向两侧消失，随后上方各行整体落下。动画最长 300 毫秒，随下落间隔缩短。可以直接操作下一块，暂停时立即显示消行结果。系统开启减少动态效果时跳过动画。
-
-在大厅选中俄罗斯方块，或在暂停、游戏结束时展开设置，可切换「消行音效」（Line clear sound）。默认关闭，选择会保存在本机。开启后得分旁显示小喇叭，鼠标悬停时提示「消行音效已开启」。每次消行播放一次短音，同时消除的行数越多，尾音越高。音效由本机合成，无需下载音频文件。
-
-| 按键 | 操作 |
+| Key | Action |
 | --- | --- |
-| ← → / ↓ | 左右移动 / 软降，可按住 |
-| ↑ 或 X / Z | 顺时针 / 逆时针旋转，靠近边界时尝试调整位置 |
-| 空格 | 立即落到底并锁定 |
-| C 或 Shift | 暂存或交换，每次锁定前限一次 |
+| ← → / ↓ | Move sideways or soft drop. Hold to repeat. |
+| ↑ or X / Z | Rotate clockwise or counterclockwise. The game tries nearby positions at the edges. |
+| Space | Hard drop and lock immediately |
+| C or Shift | Hold or swap a piece once before it locks |
 
-简单、普通、困难的初始间隔为 900、700、500 毫秒。每消 10 行升一级，间隔缩短 9%，最快 95 毫秒。软降每格 1 分，速降每格 2 分。同时清 1 至 4 行的基础分为 100、300、500、800。连续多个方块消行时，从第二次起分别加 50、100、150 分，依此类推。基础分与连击奖励相加后乘以当前等级。新方块无法进入棋盘时结束。
+Cleared rows flash and disappear from the center outward. Rows above them then drop together. The animation lasts up to 300 ms and shortens as the game speeds up. You can control the next piece immediately. Pausing shows the final board, and reduced motion skips the animation.
+
+**Line clear sound** is off by default. Select Tetris in the lobby or open Settings while paused or after a game to enable it. A speaker icon appears beside the score. Hover over it to see “Line clear sound is on”. AgyPlay saves the preference locally and generates one short chime per clear. Clearing more rows raises the final note.
+
+- **Speed** — Easy, Normal and Hard start at 900, 700 and 500 ms per row. Every 10 lines, the level increases and the interval shrinks by 9%, down to 95 ms.
+- **Drops** — Soft drops earn 1 point per cell and hard drops earn 2.
+- **Lines and combos** — Clearing 1, 2, 3 or 4 lines earns 100, 300, 500 or 800 base points. Consecutive pieces that clear lines add 50 points for the second piece, 100 for the third, 150 for the fourth and so on. Multiply the base points plus the combo bonus by the current level.
 
 ### 2048
 
-在 4 × 4 棋盘上用方向键、WASD、拖动或触摸滑动。每个格子每步至多合并一次，得分为新合成数字之和。只有有效移动才生成新数字。按 U 或点击 ↶ 撤销最近一步并还原分数，历史最高分保留。合成 2048 后点继续挑战更高数字，运行中或失败后按 Enter 重开。
+Use the arrow keys, WASD, a drag or a swipe to move tiles on the 4 × 4 board. Each tile can merge once per move. You earn the value of each new merged tile. A new tile appears only after a valid move.
 
-### 扫雷 · Minesweeper
+Press `U` or click ↶ to undo the last move and restore your score. Your high score stays intact. After reaching 2048, choose **Continue** to keep playing. Press `Enter` during play or after a loss to restart.
 
-简单为 9 × 9、10 雷，普通为 16 × 16、40 雷，困难为 30 × 16、99 雷。左键揭开，右键或按住 450 毫秒切换旗帜。首个揭开的格子及周围一圈保证安全，从首次揭开开始计时，暂停不计时。困难棋盘会临时加宽面板。中途改变难度从下一局生效。
+### Minesweeper
 
-所有安全格揭开即胜利。每格 10 分，通关另加地雷数乘以 20 减去用时秒数，奖励最低为 0。每个游戏只记录一个最高分，各难度共用。
+| Difficulty | Board | Mines |
+| --- | --- | --- |
+| Easy | 9 × 9 | 10 |
+| Normal | 16 × 16 | 40 |
+| Hard | 30 × 16 | 99 |
 
-### 贪吃蛇 · Snake
+Left-click to reveal a cell. Right-click or hold for 450 ms to toggle a flag. Your first reveal and the surrounding cells are safe. The timer starts on the first reveal and excludes pauses. Hard mode widens the panel temporarily. Difficulty changes take effect in the next round.
 
-开始前在大厅选择风格和速度。开局后棋盘填满原弹窗内分数行下方的空间，Antigravity 窗口大小保持不变。按空格或点击棋盘可暂停、继续。暂停和结束时，操作按钮显示在棋盘上，棋盘下方显示难度选项和默认收起的设置栏。点击设置栏可调整风格、自定义速度和动态加速。继续、重新开始或再玩一次后，整个设置区自动隐藏。
+Reveal all safe cells to win. Each safe cell earns 10 points. The win bonus is 20 times the mine count minus elapsed seconds, with a minimum of zero. Each game keeps one high score across all difficulties.
 
-| 操作 | 效果 |
+### Snake
+
+Pick a theme and speed in the lobby. During play the board fills the panel below the score, leaving the Antigravity window at its original size. Pause to show the controls over the board and a collapsed Settings section below it. These controls also appear after a round and hide when you resume or restart.
+
+| Control | Effect |
 | --- | --- |
-| 简单 / 普通 / 困难 | 每格 240 / 200 / 160 毫秒。首次使用默认普通 |
-| 设置 | 整个小游戏面板同步切换风格，包括外框、圆角、语言下拉框、关闭按钮、背景、标题、分数、操作提示、卡片、棋盘和设置控件。首次使用默认彩色像素，之后沿用上次选择。点击设置栏可展开风格预览和速度滑块 |
-| 速度滑块 | 滑块与动态加速开关跟随当前视觉风格。左慢右快，填充随速度增加向右延伸。每格间隔从 300 毫秒降至 80 毫秒，每次调整 10 毫秒。手动调整进入自定义模式，点难度可回到预设 |
-| 动态加速 / Dynamic speed | 默认关闭。开启后分数旁显示黄色闪电，每长一节，移动间隔缩短 3 毫秒，最快 80 毫秒/格。重新开始从基础速度起步 |
-| 方向键 / WASD | 每次转 90°，不能直接掉头 |
-| Enter | 在大厅开始游戏，结束后再玩一次。运行或暂停时无操作 |
-| 空格 | 开始、暂停或继续。结束后按空格不会重开 |
-| 重新开始 / 再玩一次 | 重置本局，保留最高分 |
-| Esc / ← 返回按钮 / 退出 | 结束本局并返回大厅 |
+| Easy / Normal / Hard | 240 / 200 / 160 ms per cell. Normal is the default. |
+| Settings | Preview a theme and apply it to the entire panel, including the board, cards, text and controls. The first game uses Pixel. |
+| Speed slider | Move right to go faster. The interval ranges from 300 to 80 ms in 10 ms steps. Moving the slider selects Custom. Choose a difficulty to restore a preset. |
+| Dynamic speed | Off by default. A yellow lightning bolt beside the score indicates that each new segment reduces the interval by 3 ms, down to 80 ms. Restarting restores the base speed. |
+| Arrow keys / WASD | Turn 90 degrees. Direct reversals are blocked. |
+| Enter | Start in the lobby or play again after a game. Has no effect while playing or paused. |
+| Space | Start, pause or resume. After a game, use Enter to play again. |
+| Restart / Play again | Reset the round and keep the high score. |
+| Esc / Back / Exit | End the round and return to the lobby. |
 
-吃到一个果实加 10 分，蛇身长一节。撞墙或撞到自己结束，填满 20×20 棋盘通关。快捷键只在面板内生效，滑块聚焦时保留其原生键盘操作。离开面板焦点或隐藏窗口会暂停。切换会话或输入区域重建时关闭当前游戏。
+Each fruit earns 10 points and adds one segment. Hitting a wall or your own tail ends the game. Fill the 20 × 20 board to win.
+
+Shortcuts work only in the panel. A focused slider keeps its keyboard controls. Losing panel focus or hiding the window pauses the game. Switching conversations or rebuilding the input area closes the game.
 
 </details>
 
@@ -187,24 +208,26 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 | [`mines.mjs`](mines.mjs) | Protect the first reveal, track flags and count active play time. |
 | [`tests.mjs`](tests.mjs) | Test game rules, settings migration and keyboard handling without a client. |
 | [`client-tests.mjs`](client-tests.mjs) | Exercise game switching in an isolated panel with in-memory saves. |
-| [`README.md`](README.md) | Explain installation, controls, troubleshooting and project structure. |
+| [`README.md`](README.md) | Explain installation, controls and project structure in English. |
+| [`README.zh-CN.md`](README.zh-CN.md) | Provide the full guide in Simplified Chinese. |
 
 </details>
 
-## 技术架构
+## Architecture
 
-- `plugin.json` 遵循 [Companion Mods 规范](https://github.com/WhiteBr1ck/agy-powertools/blob/main/docs/COMPANION_PLUGINS.md)。[Powertools](https://github.com/WhiteBr1ck/agy-powertools) 的识别机制负责展示插件信息。此项目通过独立的 Node.js 进程管理挂载。
-- `cdp.mjs` 参考 [native-host.mjs](https://github.com/WhiteBr1ck/agy-powertools/blob/main/lib/native-host.mjs)。读取 `%APPDATA%\Antigravity\DevToolsActivePort`，比对浏览器 WebSocket 标识、Antigravity/Electron 标记、页面类型、标题、回环地址、路径和调试端口。拒绝 HTTP 重定向。仅向通过检查的页面发送本插件代码。
-- `host.mjs` 使用 Windows 命名管道实现单实例和停止，只处理固定停止指令。每 2.5 秒检查窗口和连接。CDP 命令超时后重连。正常停止立即移除入口，异常断开且未重连时，页面端的 30 秒计时器负责清理，后台窗口可能延后执行。
-- `runtime.mjs` 组合本地函数并校验保存值。页面只通过指定的 CDP binding 回传游戏数据，无文件路径、命令或网络代理接口。不读取聊天内容、凭据或数据库，不修改宿主程序文件。
-- `i18n.mjs` 集中管理双语文案和语言判断。页面语言标记变化时立即检查，重新打开面板和定期连接检查时同步更新。手动选择优先于宿主语言，切换时复用原有面板和游戏循环。
-- `mount.mjs` 参考 [原生输入框增强实现](https://github.com/WhiteBr1ck/agy-powertools/blob/main/lib/native-beta-ai.js)，按实际输入框、模型和权限按钮定位工具栏，在剩余空间绝对定位入口。MutationObserver 和 ResizeObserver 处理重建和尺寸变化。入口与面板分别使用 Shadow DOM。
-- `registry.mjs` 注册游戏工厂和独立规则。工厂声明 id、双语名称与描述键、图标、设置能力和初始化方法。增加游戏时注册模块，补充双语文案并更新安装、卸载清单。大厅按注册顺序生成卡片。
-- `manager.mjs` 管理选中项和唯一活动会话。大厅为 idle，开局后依次按 playing、paused、gameover 状态路由操作。返回大厅时先销毁会话与旧视图，再重建大厅。`panel.mjs` 负责卡片、分数和按需设置。
-- `snake.mjs` 和 `play.mjs` 保留原贪吃蛇模型与动画循环。`cascade.mjs`、`merge.mjs` 和 `mines.mjs` 各自实现玩法、绘制和输入，复用 `arcade.mjs` 的暂停、重开、定时与手势清理，以及 `art.mjs` 的本地 Canvas 图元。落块按下落间隔调度，数字合成只在移动后播放短动画，扫雷开局前不计时。
-- `speed.mjs` 按每帧实际耗时累加当前格进度，调速不会重置进度或重复启动循环。`themes.mjs` 为预览和棋盘提供统一 Canvas 绘制及主题样式。`shortcuts.mjs` 只在面板 ShadowRoot 上注册按键事件。
-- 源码目录运行 `node tests.mjs` 执行无产物测试。有已启用本机 CDP 的客户端时，运行 `node client-tests.mjs` 在隔离面板模拟游戏切换，测试使用虚拟计时和内存存档。请在开发环境中执行客户端测试。
+- **Plugin discovery** — `plugin.json` follows the [Companion Mods specification](https://github.com/WhiteBr1ck/agy-powertools/blob/main/docs/COMPANION_PLUGINS.md). [Powertools](https://github.com/WhiteBr1ck/agy-powertools) can display the plugin metadata. A separate Node.js process attaches AgyPlay to the client.
+- **Connection** — `cdp.mjs` follows the approach in [native-host.mjs](https://github.com/WhiteBr1ck/agy-powertools/blob/main/lib/native-host.mjs). It reads `%APPDATA%\Antigravity\DevToolsActivePort` and checks the browser WebSocket identity, Antigravity and Electron markers, page type, title, loopback address, path and port. It rejects HTTP redirects and sends code only to verified windows.
+- **Host lifecycle** — `host.mjs` uses a Windows named pipe to enforce a single instance and receive a fixed stop command. It checks connections every 2.5 seconds and reconnects after CDP timeouts. A normal shutdown removes the button immediately. After an unexpected disconnect, a 30-second page timer cleans up if the host has not reconnected. Background windows can delay this timer.
+- **Game data** — `runtime.mjs` builds the page script and validates saved values. A dedicated CDP binding accepts game data only. It exposes no file paths, command execution or network proxy. AgyPlay leaves chats, credentials, databases and client program files alone.
+- **Language** — `i18n.mjs` supplies labels and detects the host language when page language markers change, the panel opens or a connection check runs. Manual selection takes priority. Switching languages keeps the same panel and game loop.
+- **Toolbar** — `mount.mjs` follows the [native composer example](https://github.com/WhiteBr1ck/agy-powertools/blob/main/lib/native-beta-ai.js). It finds the composer, model picker and permission controls, then positions the button in the remaining space. Mutation and resize observers track layout changes. The button and panel each have their own shadow root.
+- **Games** — `registry.mjs` pairs game factories with their rules in lobby order. Each factory declares an ID, translation keys, icon, settings and initializer. To add a game, register the module, add translations and update the install and uninstall lists.
+- **Sessions** — `manager.mjs` tracks the selection and one active session. It routes actions by state (`idle`, `playing`, `paused` or `gameover`) and disposes of the old session and view before rebuilding the lobby. `panel.mjs` renders cards, scores and settings.
+- **Rendering and input** — `snake.mjs` and `play.mjs` implement Snake and its animation loop. `speed.mjs` tracks fractional cell progress across speed changes. `themes.mjs` draws previews and the Snake board. `shortcuts.mjs` listens for keys only inside the panel's shadow root.
+- **Shared controls** — `cascade.mjs`, `merge.mjs` and `mines.mjs` share timers, pause, restart and gesture cleanup through `arcade.mjs` and Canvas drawing helpers through `art.mjs`. Tetris schedules each drop, 2048 animates after moves and Minesweeper waits for the first reveal to start its clock.
 
-## 兼容性边界
+Run `node tests.mjs` from the repository root for unit tests. For development with a running local CDP-enabled client, `node client-tests.mjs` exercises game switching in an isolated panel using simulated time and in-memory saves.
 
-支持 Windows 默认用户目录下的 Desktop 主窗口及普通会话路径，不支持 IDE、网页端、远程调试地址、登录页和子代理输入框。界面标识或路径变化可能导致入口隐藏。模型和右侧操作之间不足以容纳一个按钮时会主动隐藏入口。外部强制结束插件、客户端崩溃或网络调试连接中断时，未完成的一局不会恢复。
+## Compatibility
+
+AgyPlay targets the main Antigravity Desktop window on Windows and regular chat pages. The IDE, web app, remote debugging hosts, sign-in screens and subagent input fields are unsupported. Changes to client paths or interface markers can hide the button. If the host is forcibly stopped, the client crashes or the debugging connection drops, an unfinished game cannot be recovered.
