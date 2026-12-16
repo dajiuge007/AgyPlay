@@ -1,3 +1,4 @@
+// Calculate the step interval and preserve progress when speed changes.
 export const presets = [240, 200, 160];
 
 export function moveInterval(data, growth) {
