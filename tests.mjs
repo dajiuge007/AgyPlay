@@ -1,3 +1,4 @@
+// Test game rules, settings migration and keyboard handling without a client.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerSnake, snake } from './snake.mjs';
