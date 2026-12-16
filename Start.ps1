@@ -1,3 +1,4 @@
+# Start the host and optionally launch Antigravity with a local debugging port.
 param([switch]$Launch, [switch]$Background)
 $ErrorActionPreference = 'Stop'
 try {
