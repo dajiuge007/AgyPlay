@@ -1,3 +1,4 @@
+// Validate saved preferences and assemble the script for each window.
 import { mount } from './mount.mjs';
 import { panel } from './panel.mjs';
 import { play } from './play.mjs';
