@@ -201,6 +201,7 @@ Shortcuts work only in the panel. A focused slider keeps its keyboard controls. 
 | [`docs/screenshots/`](docs/screenshots/) | Preview the toolbar, lobby, games and themes in both languages. |
 | [`docs/gameplay.mp4`](docs/gameplay.mp4) | Watch a silent gameplay recording of all four games. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Track changes across public releases and archived milestones. |
+| [`CHANGELOG.zh-CN.md`](CHANGELOG.zh-CN.md) | Read the release history in Simplified Chinese. |
 | [`LICENSE`](LICENSE) | Read the MIT license terms for AgyPlay. |
 | [`.gitattributes`](.gitattributes) | Check out Windows launchers with CRLF and keep modules and documentation on LF. |
 | [`.gitignore`](.gitignore) | Keep local saves, environment files and packaged downloads out of Git. |
