@@ -1,3 +1,4 @@
+// Protect the first reveal, track flags and count active play time.
 import { surface } from './art.mjs';
 
 export function minefield(data = {}, random = Math.random, now = () => performance.now()) {
