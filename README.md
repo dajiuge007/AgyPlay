@@ -8,6 +8,26 @@
 
 AgyPlay is a third-party plugin for Google Antigravity Desktop. All four games run inside the current window, with five themes, English and Chinese menus, and local high scores. Playing requires no extra account or model calls. AgyPlay leaves the Antigravity program files untouched.
 
+## Preview
+
+[Watch all four games](https://raw.githubusercontent.com/dajiuge007/AgyPlay/main/docs/gameplay.mp4) · 27 seconds, silent. Click any screenshot to enlarge it.
+
+Click the gamepad next to the model picker to open the lobby.
+
+<img src="docs/screenshots/entry.png" alt="Gamepad beside the model picker" width="340">
+
+### Lobby and games
+
+| Lobby | Snake | Tetris | 2048 | Minesweeper |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/en-lobby.png" alt="Mini Games lobby" width="165"> | <img src="docs/screenshots/en-snake.png" alt="Snake" width="165"> | <img src="docs/screenshots/en-tetris.png" alt="Tetris" width="165"> | <img src="docs/screenshots/en-2048.png" alt="2048" width="165"> | <img src="docs/screenshots/en-minesweeper.png" alt="Minesweeper" width="165"> |
+
+### Themes
+
+| Retro | Pixel | Classic | Neon | Minimal |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/en-retro.png" alt="Retro" width="165"> | <img src="docs/screenshots/en-pixel.png" alt="Pixel" width="165"> | <img src="docs/screenshots/en-classic.png" alt="Classic" width="165"> | <img src="docs/screenshots/en-neon.png" alt="Neon" width="165"> | <img src="docs/screenshots/en-minimal.png" alt="Minimal" width="165"> |
+
 ## Install on Windows
 
 You'll need **Antigravity Desktop** in its default location and [Node.js 22.4 or later](https://nodejs.org/en/download). You can install AgyPlay without Git, npm, a build step or administrator rights.
@@ -33,7 +53,7 @@ Click a game card to start immediately. To adjust the settings first, use ↑ or
 | 2048 | Arrow keys, WASD or swipe to slide tiles, U to undo | P |
 | Minesweeper | Left-click to reveal, right-click or press and hold to flag | P |
 
-- **Themes** — Each game remembers its own choice of Pixel, Retro, Classic, Neon or Minimal. You can switch themes while paused.
+- **Themes** — Each game remembers its own choice of Retro, Pixel, Classic, Neon or Minimal. You can switch themes while paused.
 - **Language** — Use the menu in the upper-right corner of the lobby to choose **Follow Antigravity**, **中文** or **English**.
 - **Leaving a game** — Pressing `Esc` ends the round and returns you to the lobby. AgyPlay keeps your high scores and preferences. An unfinished board cannot be resumed.
 
@@ -178,6 +198,8 @@ Shortcuts work only in the panel. A focused slider keeps its keyboard controls. 
 
 | File | Purpose |
 | --- | --- |
+| [`docs/screenshots/`](docs/screenshots/) | Preview the toolbar, lobby, games and themes in both languages. |
+| [`docs/gameplay.mp4`](docs/gameplay.mp4) | Watch a silent gameplay recording of all four games. |
 | [`.gitattributes`](.gitattributes) | Check out Windows launchers with CRLF and keep modules and documentation on LF. |
 | [`.gitignore`](.gitignore) | Keep local saves, environment files and packaged downloads out of Git. |
 | [`Install.cmd`](Install.cmd) | Find the installer in a source checkout or an extracted release. |
