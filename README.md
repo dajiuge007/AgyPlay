@@ -150,6 +150,47 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 
 </details>
 
+## Project files
+
+<details>
+<summary>Browse the source files, Windows scripts and tests</summary>
+
+| File | Purpose |
+| --- | --- |
+| [`.gitattributes`](.gitattributes) | Check out Windows launchers with CRLF and keep modules and documentation on LF. |
+| [`.gitignore`](.gitignore) | Keep local saves, environment files and packaged downloads out of Git. |
+| [`Install.cmd`](Install.cmd) | Find the installer in a source checkout or an extracted release. |
+| [`Install.ps1`](Install.ps1) | Check the package and update only the files in the installation list. |
+| [`Shortcut.ps1`](Shortcut.ps1) | Manage the separate launcher or restore the original Antigravity shortcut. |
+| [`Start.ps1`](Start.ps1) | Start the host and optionally launch Antigravity with a local debugging port. |
+| [`Stop.ps1`](Stop.ps1) | Ask the running host to detach the plugin and confirm shutdown. |
+| [`Uninstall.cmd`](Uninstall.cmd) | Require confirmation before running the packaged uninstaller. |
+| [`Uninstall.ps1`](Uninstall.ps1) | Remove known plugin files and leave saves and unrelated files in place. |
+| [`plugin.json`](plugin.json) | Identify AgyPlay and its version to the companion plugin manager. |
+| [`cdp.mjs`](cdp.mjs) | Verify the local debugger and select eligible Antigravity windows. |
+| [`host.mjs`](host.mjs) | Run one host per user, reconnect to windows and persist game data. |
+| [`runtime.mjs`](runtime.mjs) | Validate saved preferences and assemble the script for each window. |
+| [`mount.mjs`](mount.mjs) | Attach the gamepad button and track changes to the composer layout. |
+| [`registry.mjs`](registry.mjs) | Pair each game factory with its model in lobby order. |
+| [`manager.mjs`](manager.mjs) | Route actions to the active game and release it on return to the lobby. |
+| [`panel.mjs`](panel.mjs) | Render the lobby cards, score display and game-specific controls. |
+| [`i18n.mjs`](i18n.mjs) | Resolve the interface language and supply translated labels and hints. |
+| [`shortcuts.mjs`](shortcuts.mjs) | Handle game keys inside the panel while preserving text editing. |
+| [`themes.mjs`](themes.mjs) | Define panel styles and draw the Snake board and theme previews. |
+| [`art.mjs`](art.mjs) | Draw themed shapes and text in logical board coordinates. |
+| [`arcade.mjs`](arcade.mjs) | Share scheduling, gestures and pause controls across Tetris, 2048 and Minesweeper. |
+| [`snake.mjs`](snake.mjs) | Apply queued turns, place fruit and check wall and tail collisions. |
+| [`play.mjs`](play.mjs) | Animate Snake between cells and handle pause, resume and restart. |
+| [`speed.mjs`](speed.mjs) | Calculate the step interval and preserve progress when speed changes. |
+| [`cascade.mjs`](cascade.mjs) | Handle falling pieces, row clears, scoring and optional sound effects. |
+| [`merge.mjs`](merge.mjs) | Merge each tile at most once per move and support one-step undo. |
+| [`mines.mjs`](mines.mjs) | Protect the first reveal, track flags and count active play time. |
+| [`tests.mjs`](tests.mjs) | Test game rules, settings migration and keyboard handling without a client. |
+| [`client-tests.mjs`](client-tests.mjs) | Exercise game switching in an isolated panel with in-memory saves. |
+| [`README.md`](README.md) | Explain installation, controls, troubleshooting and project structure. |
+
+</details>
+
 ## 技术架构
 
 - `plugin.json` 遵循 [Companion Mods 规范](https://github.com/WhiteBr1ck/agy-powertools/blob/main/docs/COMPANION_PLUGINS.md)。[Powertools](https://github.com/WhiteBr1ck/agy-powertools) 的识别机制负责展示插件信息。此项目通过独立的 Node.js 进程管理挂载。
