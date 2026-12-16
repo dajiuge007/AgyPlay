@@ -1,3 +1,4 @@
+// Merge each tile at most once per move and support one-step undo.
 import { surface } from './art.mjs';
 
 export function mergeGrid(data, random = Math.random) {
