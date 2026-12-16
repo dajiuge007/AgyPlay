@@ -175,6 +175,7 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 | --- | --- |
 | [`docs/screenshots/`](docs/screenshots/) | Preview the toolbar, lobby, games and themes in both languages. |
 | [`docs/gameplay.mp4`](docs/gameplay.mp4) | Watch a silent gameplay recording of all four games. |
+| [`LICENSE`](LICENSE) | Read the MIT license terms for AgyPlay. |
 | [`.gitattributes`](.gitattributes) | Check out Windows launchers with CRLF and keep modules and documentation on LF. |
 | [`.gitignore`](.gitignore) | Keep local saves, environment files and packaged downloads out of Git. |
 | [`Install.cmd`](Install.cmd) | Find the installer in a source checkout or an extracted release. |
@@ -227,3 +228,13 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 ## 兼容性边界
 
 支持 Windows 默认用户目录下的 Desktop 主窗口及普通会话路径，不支持 IDE、网页端、远程调试地址、登录页和子代理输入框。界面标识或路径变化可能导致入口隐藏。模型和右侧操作之间不足以容纳一个按钮时会主动隐藏入口。外部强制结束插件、客户端崩溃或网络调试连接中断时，未完成的一局不会恢复。
+
+## 开源许可
+
+AgyPlay 采用 [MIT 开源许可证](LICENSE)。
+
+## 社区友链
+
+[![LINUX DO 社区](https://img.shields.io/badge/Community-LINUX%20DO-F4B740?style=flat&labelColor=24292F)](https://linux.do/)
+
+欢迎到 [LINUX DO](https://linux.do/) 与佬友们交流开发经验、分享开源项目。
