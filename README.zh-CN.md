@@ -8,6 +8,26 @@
 
 AgyPlay 是为 Google Antigravity Desktop 制作的第三方插件。它在当前窗口内运行，支持中文和英文，分数和偏好保存在本机。小游戏无需额外账号，不调用模型，也不改写 Antigravity 的程序文件。
 
+## 界面预览
+
+[观看四款游戏演示](https://raw.githubusercontent.com/dajiuge007/AgyPlay/main/docs/gameplay.mp4) · 约 27 秒，无声。点击截图可查看大图。
+
+在模型选择器右侧点击手柄，即可打开游戏大厅。
+
+<img src="docs/screenshots/entry.png" alt="模型选择器右侧的小游戏入口" width="340">
+
+### 游戏大厅与四款游戏
+
+| 大厅 | 贪吃蛇 | 俄罗斯方块 | 2048 | 扫雷 |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/zh-lobby.png" alt="小游戏大厅" width="165"> | <img src="docs/screenshots/zh-snake.png" alt="贪吃蛇" width="165"> | <img src="docs/screenshots/zh-tetris.png" alt="俄罗斯方块" width="165"> | <img src="docs/screenshots/zh-2048.png" alt="2048" width="165"> | <img src="docs/screenshots/zh-minesweeper.png" alt="扫雷" width="165"> |
+
+### 五种视觉风格
+
+| 复古 | 像素 | 经典 | 霓虹 | 极简 |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/zh-retro.png" alt="复古" width="165"> | <img src="docs/screenshots/zh-pixel.png" alt="像素" width="165"> | <img src="docs/screenshots/zh-classic.png" alt="经典" width="165"> | <img src="docs/screenshots/zh-neon.png" alt="霓虹" width="165"> | <img src="docs/screenshots/zh-minimal.png" alt="极简" width="165"> |
+
 ## 快速安装
 
 适用于 **Windows** 上按默认路径安装的 **Antigravity Desktop**。需要 [Node.js 22.4 或更高版本](https://nodejs.org/zh-cn/download)，已安装的用户可以直接开始。无需 Git、npm、编译或管理员权限。
@@ -30,7 +50,7 @@ AgyPlay 是为 Google Antigravity Desktop 制作的第三方插件。它在当�
 | 扫雷 | 左键揭开，右键或长按插旗 | P |
 
 - **先调设置再开始**　用 ↑ ↓ 选中游戏，展开「设置」选择风格或难度，按 Enter 开始。直接点击游戏卡片会立即开局。
-- **切换外观**　每款游戏独立记住像素、复古、经典、霓虹或极简风格。暂停后也能调整。俄罗斯方块的消行音效默认关闭。
+- **切换外观**　每款游戏独立记住复古、像素、经典、霓虹或极简风格。暂停后也能调整。俄罗斯方块的消行音效默认关闭。
 - **切换语言**　大厅右上角可选「跟随 Antigravity」「中文」或 English。
 - **退出对局**　按 Esc 返回大厅会结束本局。最高分与设置保留，未完成的棋盘不会恢复。
 
@@ -153,6 +173,8 @@ $mod = "$HOME\.gemini\config\plugins\agy-powertools-mods-mini-games"
 
 | File | Purpose |
 | --- | --- |
+| [`docs/screenshots/`](docs/screenshots/) | Preview the toolbar, lobby, games and themes in both languages. |
+| [`docs/gameplay.mp4`](docs/gameplay.mp4) | Watch a silent gameplay recording of all four games. |
 | [`.gitattributes`](.gitattributes) | Check out Windows launchers with CRLF and keep modules and documentation on LF. |
 | [`.gitignore`](.gitignore) | Keep local saves, environment files and packaged downloads out of Git. |
 | [`Install.cmd`](Install.cmd) | Find the installer in a source checkout or an extracted release. |
