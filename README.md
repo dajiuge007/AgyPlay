@@ -200,6 +200,7 @@ Shortcuts work only in the panel. A focused slider keeps its keyboard controls. 
 | --- | --- |
 | [`docs/screenshots/`](docs/screenshots/) | Preview the toolbar, lobby, games and themes in both languages. |
 | [`docs/gameplay.mp4`](docs/gameplay.mp4) | Watch a silent gameplay recording of all four games. |
+| [`LICENSE`](LICENSE) | Read the MIT license terms for AgyPlay. |
 | [`.gitattributes`](.gitattributes) | Check out Windows launchers with CRLF and keep modules and documentation on LF. |
 | [`.gitignore`](.gitignore) | Keep local saves, environment files and packaged downloads out of Git. |
 | [`Install.cmd`](Install.cmd) | Find the installer in a source checkout or an extracted release. |
@@ -253,3 +254,13 @@ Run `node tests.mjs` from the repository root for unit tests. For development wi
 ## Compatibility
 
 AgyPlay targets the main Antigravity Desktop window on Windows and regular chat pages. The IDE, web app, remote debugging hosts, sign-in screens and subagent input fields are unsupported. Changes to client paths or interface markers can hide the button. If the host is forcibly stopped, the client crashes or the debugging connection drops, an unfinished game cannot be recovered.
+
+## License
+
+AgyPlay is available under the [MIT License](LICENSE).
+
+## Community
+
+[![LINUX DO community](https://img.shields.io/badge/Community-LINUX%20DO-F4B740?style=flat&labelColor=24292F)](https://linux.do/)
+
+Share open source projects and discuss development tools on [LINUX DO](https://linux.do/).
