@@ -1,3 +1,4 @@
+// Verify the local debugger and select eligible Antigravity windows.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
