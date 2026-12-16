@@ -1,3 +1,4 @@
+# Manage the separate launcher or restore the original Antigravity shortcut.
 param([switch]$Remove, [switch]$Original)
 $ErrorActionPreference = 'Stop'
 $target = Join-Path $HOME '.gemini\config\plugins\agy-powertools-mods-mini-games'
