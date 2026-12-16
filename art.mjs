@@ -1,3 +1,4 @@
+// Draw themed shapes and text in logical board coordinates.
 import { lcd } from './themes.mjs';
 
 // All coordinates below use logical board units, independent of display density.
