@@ -4,6 +4,11 @@
 
 ## Prereleases
 
+### [v0.7.0-beta.3](https://github.com/dajiuge007/AgyPlay/releases/tag/v0.7.0-beta.3) · 2026-12-17
+
+- Press **Space** to pause or resume any of the four games, including after an AI task finishes. Holding Space won't toggle repeatedly. **P** no longer pauses a game.
+- In Tetris, press **Enter** during play to hard drop. Updated the English and Chinese controls, tooltips and guides.
+
 ### [v0.7.0-beta.2](https://github.com/dajiuge007/AgyPlay/releases/tag/v0.7.0-beta.2) · 2026-12-17
 
 - Fixed a connection error when Antigravity helper processes remained after the desktop app closed. The Windows shortcut now passes the local debugging options on every launch.

@@ -4,6 +4,11 @@
 
 ## 预发布版本
 
+### [v0.7.0-beta.3](https://github.com/dajiuge007/AgyPlay/releases/tag/v0.7.0-beta.3) · 2026-12-17
+
+- 四款游戏统一按**空格**暂停或继续，AI 任务完成后自动暂停的对局也可按空格继续。长按空格不会反复切换状态，**P** 键不再用于暂停。
+- 俄罗斯方块进行中改按 **Enter** 速降。同步更新中英文操作提示、按钮提示和使用说明。
+
 ### [v0.7.0-beta.2](https://github.com/dajiuge007/AgyPlay/releases/tag/v0.7.0-beta.2) · 2026-12-17
 
 - 修复 Antigravity 退出后仍有辅助进程运行，导致再次启动时 AgyPlay 连接失败的问题。Windows 快捷方式现在每次启动都会传入本机调试参数。
