@@ -4,6 +4,11 @@
 
 ## Prereleases
 
+### [v0.7.0-beta.4](https://github.com/dajiuge007/AgyPlay/releases/tag/v0.7.0-beta.4) · 2026-12-17
+
+- Tetris now saves its own fall speed and dynamic speed setting independently of Snake. Choose a preset or move the slider from 1,200 to 100 ms per row in 10 ms steps. Changing speed while paused preserves progress toward the next drop.
+- Dynamic speed stays on by default. Every 10 lines, the fall interval shrinks by 9% down to 95 ms. Turn it off to keep a fixed speed without changing levels or scoring.
+
 ### [v0.7.0-beta.3](https://github.com/dajiuge007/AgyPlay/releases/tag/v0.7.0-beta.3) · 2026-12-17
 
 - Press **Space** to pause or resume any of the four games, including after an AI task finishes. Holding Space won't toggle repeatedly. **P** no longer pauses a game.
