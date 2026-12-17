@@ -7,7 +7,6 @@ import { moveInterval } from './speed.mjs';
 export function panel(root, manager, games, suite, changeLanguage) {
   const { save, close } = manager;
   let data = manager.settings(manager.selected);
-  const slowest = 300, fastest = 80;
   root.innerHTML = `
     <style>
       :host{all:initial;color:var(--foreground,#151821);font:14px/1.45 "Segoe UI",sans-serif}
@@ -169,7 +168,7 @@ export function panel(root, manager, games, suite, changeLanguage) {
       <div id="mg-levels" role="group"><button></button><button></button><button></button></div>
       <div id="mg-settings" hidden>
         <div id="mg-themes" role="group"></div>
-        <div class="mg-slider"><span data-label="slow"></span><input id="mg-speed" type="range" dir="ltr" min="0" max="${slowest - fastest}" step="10"><span data-label="fast"></span></div>
+        <div class="mg-slider"><span data-label="slow"></span><input id="mg-speed" type="range" dir="ltr" min="0" step="10"><span data-label="fast"></span></div>
         <label class="mg-auto"><span data-label="autoSpeed" id="mg-auto-label"></span>
           <span id="mg-base"></span><input type="checkbox" role="switch" id="mg-auto" aria-labelledby="mg-auto-label">
         </label>
@@ -246,8 +245,10 @@ export function panel(root, manager, games, suite, changeLanguage) {
       get('rate').textContent = '';
       return;
     }
-    const interval = moveInterval(data, growth);
-    get('rate').textContent = interval + ' ' + t.interval + ' · ' + Number((1000 / interval).toFixed(2)) + ' ' + t.rate;
+    const falling = manager.selected.id === 'cascade';
+    const interval = falling ? manager.active?.delay ?? data.interval : moveInterval(data, growth);
+    get('rate').textContent = interval + ' ' + (falling ? t.rowInterval : t.interval) + ' · ' +
+      Number((1000 / interval).toFixed(2)) + ' ' + (falling ? t.rowRate : t.rate);
   }
   function refresh() {
     const lang = root.host.lang;
@@ -261,17 +262,20 @@ export function panel(root, manager, games, suite, changeLanguage) {
     get('task-pause').checked = suite.taskPause;
     get('sound-badge').hidden = !selected.playClear || !data.clearSound;
     if (selected.speed) {
-      slider.value = slowest - data.interval;
+      slider.max = selected.speed.slowest - selected.speed.fastest;
+      slider.value = selected.speed.slowest - data.interval;
       slider.style.setProperty('--fill', slider.valueAsNumber / slider.max * 100 + '%');
     }
     const mode = t.levels[data.difficulty] ?? t.custom;
     get('mode').textContent = t.settings + ' · ' + themes[data.theme][lang] + (selected.levels ? ' / ' + mode : '');
     get('auto').checked = data.autoSpeed;
     get('auto-badge').hidden = !data.autoSpeed;
-    get('base').textContent = data.autoSpeed ? t.baseSpeed + ' ' + data.interval + ' ' + t.interval : '';
+    const falling = selected.id === 'cascade';
+    const base = data.interval + ' ' + (falling ? t.rowInterval : t.interval);
+    get('base').textContent = data.autoSpeed ? t.baseSpeed + ' ' + base : '';
     showRate(manager.active?.growth ?? 0);
-    slider.setAttribute('aria-label', data.autoSpeed ? t.baseSpeed : t.speed);
-    slider.setAttribute('aria-valuetext', data.autoSpeed ? data.interval + ' ' + t.interval : get('rate').textContent);
+    slider.setAttribute('aria-label', falling ? t.dropSpeed : data.autoSpeed ? t.baseSpeed : t.speed);
+    slider.setAttribute('aria-valuetext', data.autoSpeed ? base : get('rate').textContent);
     if (canvas.dataset.theme !== data.theme) {
       root.host.dataset.mgTheme = data.theme;
       canvas.dataset.theme = data.theme;
@@ -281,10 +285,11 @@ export function panel(root, manager, games, suite, changeLanguage) {
       get('themes').dataset.game = selected.id;
       for (const btn of get('themes').children) {
         const preview = btn.firstElementChild;
-        preview.classList.toggle('square', !selected.speed);
-        preview.width = selected.speed ? 160 : 96;
-        preview.height = selected.speed ? 80 : 96;
-        if (selected.speed) drawBoard(preview, { size: 8, body: [12,11,10,18,19,20], food: 14, heading: 1 }, btn.value);
+        const snake = selected.id === 'snake';
+        preview.classList.toggle('square', !snake);
+        preview.width = snake ? 160 : 96;
+        preview.height = snake ? 80 : 96;
+        if (snake) drawBoard(preview, { size: 8, body: [12,11,10,18,19,20], food: 14, heading: 1 }, btn.value);
         else selected.icon(preview, btn.value);
       }
     }
@@ -298,7 +303,10 @@ export function panel(root, manager, games, suite, changeLanguage) {
       (manager.active ? canvas : get('action')).focus({ preventScroll: true });
     };
   });
-  slider.oninput = () => { save({ difficulty: 'custom', interval: slowest - slider.valueAsNumber }); refresh(); };
+  slider.oninput = () => {
+    save({ difficulty: 'custom', interval: manager.selected.speed.slowest - slider.valueAsNumber });
+    refresh();
+  };
   slider.onpointerup = () => (manager.active ? canvas : get('action')).focus({ preventScroll: true });
   get('auto').onchange = event => {
     save({ autoSpeed: event.target.checked });

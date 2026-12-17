@@ -147,7 +147,8 @@ Cleared rows flash and disappear from the center outward. Rows above them then d
 
 **Line clear sound** is off by default. Select Tetris in the lobby or open Settings while paused or after a game to enable it. A speaker icon appears beside the score. Hover over it to see “Line clear sound is on”. AgyPlay saves the preference locally and generates one short chime per clear. Clearing more rows raises the final note.
 
-- **Speed** — Easy, Normal and Hard start at 900, 700 and 500 ms per row. Every 10 lines, the level increases and the interval shrinks by 9%, down to 95 ms.
+- **Fall speed** — Easy, Normal and Hard start at 900, 700 and 500 ms per row. Move the slider right to fall faster. It covers 1,200 to 100 ms per row in 10 ms steps. Selecting a difficulty restores its preset. Tetris saves these settings separately from Snake.
+- **Dynamic speed** — On by default, indicated by a yellow lightning bolt. Every 10 lines you gain a level and the fall interval shrinks by 9%, down to 95 ms. Turn it off to keep a fixed speed while levels and scoring still advance. You can change either setting in the lobby, while paused or after a game.
 - **Drops** — Soft drops earn 1 point per cell and hard drops earn 2.
 - **Lines and combos** — Clearing 1, 2, 3 or 4 lines earns 100, 300, 500 or 800 base points. Consecutive pieces that clear lines add 50 points for the second piece, 100 for the third, 150 for the fourth and so on. Multiply the base points plus the combo bonus by the current level.
 

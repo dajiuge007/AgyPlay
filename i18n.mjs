@@ -23,6 +23,7 @@ export const messages = {
     overHint: 'Enter 再玩一次　·　Esc 退出',
     settings: '设置', options: '游戏设置', difficulty: '难度', levels: ['简单', '普通', '困难'],
     custom: '自定义', style: '视觉风格', speed: '移动速度', slow: '慢', fast: '快',
+    dropSpeed: '下落速度', rowInterval: 'ms/行', rowRate: '行/秒',
     autoSpeed: '动态加速', autoSpeedOn: '动态加速已开启', baseSpeed: '基础速度', interval: 'ms/格', rate: '格/秒'
   },
   en: {
@@ -48,6 +49,7 @@ export const messages = {
     overHint: 'Enter to play again · Esc to exit',
     settings: 'Settings', options: 'Game settings', difficulty: 'Difficulty', levels: ['Easy', 'Normal', 'Hard'],
     custom: 'Custom', style: 'Visual style', speed: 'Movement speed', slow: 'Slow', fast: 'Fast',
+    dropSpeed: 'Fall speed', rowInterval: 'ms/row', rowRate: 'rows/s',
     autoSpeed: 'Dynamic speed', autoSpeedOn: 'Dynamic speed on', baseSpeed: 'Base speed', interval: 'ms/cell', rate: 'cells/s'
   }
 };

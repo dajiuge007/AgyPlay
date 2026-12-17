@@ -1,9 +1,10 @@
 // Apply queued turns, place fruit and check wall and tail collisions.
 import { drawBoard } from './themes.mjs';
+import { snakeSpeed } from './speed.mjs';
 
 export function registerSnake(snake, play) {
   return {
-    id: 'snake', name: 'snake', description: 'description', levels: true, speed: true,
+    id: 'snake', name: 'snake', description: 'description', levels: true, speed: snakeSpeed,
     icon(canvas, theme) {
       canvas.dataset.theme = theme;
       canvas.style.setProperty('--cell', 'calc(100% / 7) calc(100% / 7)');

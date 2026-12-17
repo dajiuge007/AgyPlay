@@ -7,7 +7,7 @@ export function arcade(root, spec, create, data, save, exit, showRate, showOptio
   const canvas = get('board'), stage = canvas.parentElement;
   const abort = new AbortController(), options = { signal: abort.signal };
   const action = get('action'), pauseButton = get('pause'), undo = get('undo');
-  let game, timer, frame, due, remaining, previousState, disposed = false;
+  let game, timer, frame, due, remainingFraction, previousState, disposed = false;
   let lastClear, audio, progress = 1;
   const running = () => game.state === 'playing';
   const lang = () => root.host.lang;
@@ -82,6 +82,7 @@ export function arcade(root, spec, create, data, save, exit, showRate, showOptio
       previousState = game.state;
       if (!running()) stop(cleared);
       showOptions(!running());
+      if (spec.speed) showRate();
       localize();
     } else if (clockOnly) {
       get('details').textContent = game.details(lang());
@@ -96,8 +97,8 @@ export function arcade(root, spec, create, data, save, exit, showRate, showOptio
       draw();
     }
     if (running() && game.delay && !timer) {
-      const wait = remaining ?? game.delay;
-      remaining = null;
+      const wait = remainingFraction == null ? game.delay : Math.max(1, Math.round(remainingFraction * game.delay));
+      remainingFraction = null;
       due = performance.now() + wait;
       timer = setTimeout(() => {
         timer = 0;
@@ -110,7 +111,8 @@ export function arcade(root, spec, create, data, save, exit, showRate, showOptio
   }
   function pause() {
     if (disposed || !running()) return;
-    if (timer) remaining = Math.max(1, due - performance.now());
+    // A different speed can be selected while paused. Keep the progress of this step.
+    if (timer) remainingFraction = Math.max(0, due - performance.now()) / game.delay;
     game.pause();
     update();
   }
@@ -124,7 +126,7 @@ export function arcade(root, spec, create, data, save, exit, showRate, showOptio
       } catch { audio = null; }
     }
     if (restart || !game || game.state === 'gameover') {
-      remaining = null;
+      remainingFraction = null;
       game = create(data);
       root.host.toggleAttribute('data-mg-wide', spec.wide?.(game) ?? false);
       previousState = null;
@@ -185,6 +187,7 @@ export function arcade(root, spec, create, data, save, exit, showRate, showOptio
   run();
   return {
     get state() { return game.state; },
+    get delay() { return game.delay; },
     key(key, repeat) { return command(key.length === 1 ? key.toLowerCase() : key, repeat); },
     localize, draw, pause,
     destroy() {

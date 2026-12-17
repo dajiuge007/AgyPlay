@@ -1,5 +1,6 @@
 // Handle falling pieces, row clears, scoring and optional sound effects.
 import { surface } from './art.mjs';
+import { dropSpeed } from './speed.mjs';
 
 export function cascade(data = {}, random = Math.random) {
   const pieces = [
@@ -76,7 +77,10 @@ export function cascade(data = {}, random = Math.random) {
     get state(){return state;}, get score(){return score;}, get round(){return round;},
     get level(){return 1+Math.floor(lines/10);}, get lines(){return lines;},
     get combo(){return combo;}, get clear(){return clear;},
-    get delay(){return Math.max(95,Math.round(([900,700,500][data.difficulty] ?? 700)*.91**(this.level-1)));},
+    get delay(){
+      const base=data.interval ?? dropSpeed.presets[data.difficulty] ?? dropSpeed.presets[1];
+      return data.autoSpeed===false ? base : Math.max(95,Math.round(base*.91**(this.level-1)));
+    },
     get current(){return current;}, get held(){return held;}, get next(){return next;},
     get ghost(){
       let y=current.y;
@@ -116,7 +120,7 @@ export function cascade(data = {}, random = Math.random) {
 export function registerCascade(model, play, arcade) {
   return {
     id:'cascade', name:'cascade', description:'cascadeDesc', hint:'cascadeHint',
-    defaults:{difficulty:1,clearSound:false}, levels:true,
+    defaults:{difficulty:1,interval:dropSpeed.presets[1],autoSpeed:true,clearSound:false}, levels:true, speed:dropSpeed,
     keys:['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','x','z','Enter','c','Shift'],
     repeat:['ArrowLeft','ArrowRight','ArrowDown'],
     size:()=>[17,21],

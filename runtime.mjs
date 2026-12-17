@@ -6,26 +6,19 @@ import { registry, gameDefaults } from './registry.mjs';
 import { gameManager } from './manager.mjs';
 import { arcade } from './arcade.mjs';
 import { surface } from './art.mjs';
-import { presets, movementClock, moveInterval } from './speed.mjs';
+import { snakeSpeed, dropSpeed, mergeSpeed, movementClock, moveInterval } from './speed.mjs';
 import { themes, themeStyles, drawBoard, lcd } from './themes.mjs';
 import { shortcuts } from './shortcuts.mjs';
 import { messages, resolveLanguage } from './i18n.mjs';
 
-export const defaults = { best: 0, difficulty: 1, interval: presets[1], theme: 'pixel', language: 'auto', autoSpeed: false };
+export const defaults = { best: 0, difficulty: 1, interval: snakeSpeed.presets[1], theme: 'pixel', language: 'auto', autoSpeed: false };
 
 export function mergeSettings(current, change) {
-  const { best, difficulty, interval, theme, language } = change ?? {};
+  const { best, theme, language } = change ?? {};
   if (Number.isInteger(best) && best > current.best && best <= 3960 && best % 10 === 0) current.best = best;
-  if (Number.isInteger(difficulty) && presets[difficulty]) {
-    current.difficulty = difficulty;
-    current.interval = presets[difficulty];
-  } else if (difficulty === 'custom' && Number.isInteger(interval) && interval >= 80 && interval <= 300 && interval % 10 === 0) {
-    current.difficulty = difficulty;
-    current.interval = interval;
-  }
+  mergeSpeed(current, change ?? {}, snakeSpeed);
   if (typeof theme === 'string' && Object.hasOwn(themes, theme)) current.theme = theme;
   if (['auto', 'zh', 'en'].includes(language)) current.language = language;
-  if (typeof change?.autoSpeed === 'boolean') current.autoSpeed = change.autoSpeed;
   return current;
 }
 
@@ -38,7 +31,8 @@ export function mergeSuite(data, change) {
   const { best, difficulty, theme } = change;
   if ('clearSound' in target && typeof change.clearSound === 'boolean') target.clearSound = change.clearSound;
   if (Number.isSafeInteger(best) && best > target.best && best <= 2147483647) target.best = best;
-  if ('difficulty' in target && Number.isInteger(difficulty) && difficulty >= 0 && difficulty <= 2) target.difficulty = difficulty;
+  if (id === 'cascade') mergeSpeed(target, change, dropSpeed);
+  else if ('difficulty' in target && Number.isInteger(difficulty) && difficulty >= 0 && difficulty <= 2) target.difficulty = difficulty;
   if (typeof theme === 'string' && Object.hasOwn(themes, theme)) target.theme = theme;
   return data;
 }
@@ -63,7 +57,9 @@ export function loadSuite(settings) {
 export function script(settings, mountPanel = mount) {
   return `(() => {
     if (!document.body || !document.querySelector('[data-testid="agent-input-box"], .surface-composer-card, [data-testid="new-conversation-button"]')) return 'waiting';
-    const presets = ${JSON.stringify(presets)};
+    const snakeSpeed = ${JSON.stringify(snakeSpeed)};
+    const dropSpeed = ${JSON.stringify(dropSpeed)};
+    const mergeSpeed = ${mergeSpeed};
     const themes = ${JSON.stringify(themes)};
     const lcd = ${JSON.stringify(lcd)};
     const themeStyles = ${JSON.stringify(themeStyles)};

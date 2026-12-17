@@ -556,7 +556,7 @@ test('LCD settings migrate once per game while new Pixel choices survive reloads
   const migrated=loadSuite(saved);
   assert.equal(saved.theme,'pixel');
   assert.deepEqual(migrated,{...saved,themeVersion:2,taskPause:true,theme:'retro',games:{
-    cascade:{...saved.games.cascade,theme:'retro',clearSound:false},merge:saved.games.merge,mines:{theme:'retro',difficulty:1,best:0}}});
+    cascade:{...saved.games.cascade,theme:'retro',clearSound:false,interval:500,autoSpeed:true},merge:saved.games.merge,mines:{theme:'retro',difficulty:1,best:0}}});
   assert.deepEqual(loadSuite(JSON.stringify(migrated)),migrated);
   for(const id of ['snake','cascade','merge','mines'])mergeSuite(migrated,{id,theme:'pixel'});
   assert.deepEqual(loadSuite(JSON.stringify(migrated)),migrated);
@@ -578,6 +578,67 @@ test('AI completion pause defaults on and is shared across all four games', () =
     mergeSuite(suite,{id,taskPause:true});
     assert.deepEqual(suite,loadSuite());
   }
+});
+
+test('blocks: presets and custom speed persist independently of Snake and other games', () => {
+  const suite=loadSuite({difficulty:'custom',interval:170,autoSpeed:false});
+  const blocks=suite.games.cascade;
+  assert.equal(blocks.interval,700);
+  assert.equal(blocks.autoSpeed,true);
+  const set=patch=>mergeSuite(suite,{id:'cascade',...patch});
+  for(const interval of [100,450,700,1200]){
+    set({difficulty:'custom',interval,autoSpeed:false});
+    assert.equal(blocks.interval,interval);
+    assert.equal(blocks.difficulty,'custom');
+    assert.equal(blocks.autoSpeed,false);
+    assert.deepEqual(loadSuite(JSON.stringify(suite)),suite);
+  }
+  for(const interval of [90,105,1210,'500',null]){
+    set({difficulty:'custom',interval,autoSpeed:'true'});
+    assert.equal(blocks.interval,1200);
+    assert.equal(blocks.autoSpeed,false);
+  }
+  for(const [difficulty,interval] of [900,700,500].entries()){
+    set({difficulty,interval:110});
+    assert.equal(blocks.interval,interval);
+    assert.equal(blocks.difficulty,difficulty);
+  }
+  assert.equal(suite.interval,170);
+  assert.equal(suite.difficulty,'custom');
+  mergeSuite(suite,{id:'snake',difficulty:2,autoSpeed:true});
+  assert.equal(blocks.interval,500);
+  assert.equal(blocks.autoSpeed,false);
+  for(const id of ['merge','mines']){
+    mergeSuite(suite,{id,difficulty:'custom',interval:500,autoSpeed:true});
+    assert.deepEqual(suite.games[id],loadSuite().games[id]);
+  }
+});
+
+test('blocks: only dynamic speed accelerates every ten lines without changing level or scoring', () => {
+  const settings={difficulty:'custom',interval:600,autoSpeed:false};
+  const fixed=cascade(settings,()=>.99);
+  const dynamic=cascade({...settings,autoSpeed:true},()=>.99);
+  fixed.start();
+  dynamic.start();
+  for(let i=1;i<=20;i++){
+    for(const game of [fixed,dynamic]){
+      game.board.fill(0);
+      game.board.fill(2,190);
+      game.move('Enter');
+    }
+    assert.equal(fixed.level,1+Math.floor(i/10));
+    assert.equal(fixed.score,dynamic.score);
+    assert.equal(fixed.delay,600);
+    assert.equal(dynamic.delay,Math.round(600*.91**Math.floor(i/10)));
+  }
+  fixed.pause();
+  settings.autoSpeed=true;
+  assert.equal(fixed.delay,dynamic.delay);
+  assert.equal(cascade(settings).delay,600);
+  settings.interval=100;
+  assert.equal(fixed.delay,95);
+  settings.autoSpeed=false;
+  assert.equal(fixed.delay,100);
 });
 
 test('line clear sound defaults off, validates booleans and persists only for blocks', () => {

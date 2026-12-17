@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { connect, discover } from './cdp.mjs';
 import { loadSuite, mergeSuite, script } from './runtime.mjs';
 import { registerCascade } from './cascade.mjs';
+import { dropSpeed } from './speed.mjs';
 
 async function isolated(manage, games, data, save) {
   const host = document.createElement('ptmod-mini-panel');
@@ -143,11 +144,26 @@ async function isolated(manage, games, data, save) {
       host.style.setProperty('--foreground', cycle%4<2?'#151821':'#fff');
       host.style.setProperty('--card', cycle%4<2?'#fff':'#131317');
       for (const [index,game] of games.entries()) {
+        clock=0;
         const card=cards()[index];
         check(card.scrollWidth<=card.clientWidth && card.querySelector('b').textContent,'card');
         if (index === 1 && cycle%2) {
           key('ArrowDown');
           check(view.selected === game, 'keyboard selection');
+          get('toggle').click();
+          const speed=get('speed');
+          check(!speed.parentElement.hidden && speed.max==='1100' && speed.step==='10','fall range');
+          check(get('themes').querySelector('canvas').classList.contains('square'),'block theme preview');
+          for(const value of [0,1100]){
+            speed.value=value;
+            speed.dispatchEvent(new Event('input'));
+            check(data.games.cascade.interval===1200-value && data.games.cascade.difficulty==='custom','fall slider');
+            check(speed.style.getPropertyValue('--fill')===(value?'100%':'0%'),'fall fill direction');
+          }
+          for(const index of [0,2,1]){
+            get('levels').children[index].click();
+            check(get('rate').textContent.startsWith([900,700,500][index]+' ms/row'),'preset rate');
+          }
           key('Enter');
         } else card.click();
         check(view.state==='playing' && observers===1 && view.selected===game,'start '+game.id);
@@ -156,6 +172,8 @@ async function isolated(manage, games, data, save) {
         check(view.state==='playing','old pause shortcut inactive');
         if(index)check(get('pause').title.includes(lang==='zh'?'空格':'Space'),'pause tooltip');
         check(get('sound').parentElement.hidden===(game.id!=='cascade'),'sound switch scope');
+        check(get('speed').parentElement.hidden===(index>1) && get('auto').parentElement.hidden===(index>1),'speed scope');
+        if(index===0)check(get('speed').max==='220' && data.interval===200 && data.autoSpeed,'independent snake speed');
         const speaker=get('sound-badge');
         check(speaker.hidden===!(game.id==='cascade' && cycle%2),'speaker visibility at start');
         check(speaker.parentElement===get('score').parentElement && speaker.querySelector('svg'),'speaker next to score');
@@ -218,6 +236,7 @@ async function isolated(manage, games, data, save) {
           check(+get('score').textContent>0,'reveal');
           if(view.state==='playing')fire(1000);
         }
+        if(game.id==='cascade')clock+=350;
         if(view.state==='playing'){
           const before=get('score').textContent;
           key(' ');
@@ -233,6 +252,14 @@ async function isolated(manage, games, data, save) {
         const score=get('score').textContent;
         get('toggle').click();
         if(game.id==='cascade'){
+          const speed=get('speed');
+          check(get('auto').checked && !get('auto-badge').hidden,'dynamic default');
+          get('auto').click();
+          speed.value=750;
+          speed.dispatchEvent(new Event('input'));
+          check(get('auto-badge').hidden && boardGame.delay===450 && get('rate').textContent.startsWith('450 ms/'),'fixed custom speed');
+          check(get('mode').textContent.includes(lang==='zh'?'自定义':'Custom'),'custom speed label');
+          check(!timers.size && !frames.size && get('score').textContent===score,'speed edits remain paused');
           check(!contexts && get('sound').checked===!!(cycle%2),'pause releases audio and retains preference');
           get('sound').click();
           check(data.games.cascade.clearSound===!(cycle%2),'sound setting');
@@ -248,9 +275,38 @@ async function isolated(manage, games, data, save) {
           key(' ');
           key(' ',true);
           check(view.state==='playing' && get('score').textContent===score,'space resumes once');
+          if(game.id==='cascade'){
+            const y=boardGame.current.y;
+            fire(225);
+            check(boardGame.current.y===y+1 && timers.size===1,'half step at new fall speed');
+          }
           if(game.id==='cascade')check(contexts===1-cycle%2 && cues===Math.floor((cycle+1)/2),'resume without replay');
           key(' ');
           get('restart').click();
+          if(game.id==='cascade'){
+            check(boardGame.delay===450 && !data.games.cascade.autoSpeed && timers.size===1,'custom restart');
+            fire(450);
+            key(' ');
+            get('toggle').click();
+            get('auto').click();
+            get('levels').children[1].click();
+            check(boardGame.delay===700 && !get('auto-badge').hidden,'restore fall preset');
+            if(cycle===1){
+              key(' ');
+              for(let i=0;i<10;i++){
+                boardGame.board.fill(0);
+                boardGame.board.fill(2,190);
+                key('Enter');
+              }
+              key(' ');
+              get('toggle').click();
+              check(boardGame.level===2 && get('rate').textContent.startsWith('637 ms/row') &&
+                get('base').textContent.includes('700 ms/row'),'dynamic rate and base');
+              get('auto').click();
+              check(boardGame.level===2 && get('rate').textContent.startsWith('700 ms/row'),'disable at level two');
+              get('auto').click();
+            }
+          }
           if(game.id==='cascade')check(speaker.hidden===!!(cycle%2),'speaker after restart');
         } else key('Enter');
         if (game.id==='mines')pointer('pointerdown',0,25,25);
@@ -283,7 +339,8 @@ try {
     .replaceAll('random = Math.random','random = () => 206 / 396')
     .replaceAll('document.hidden || !document.hasFocus() || !root.activeElement','false');
   const result=await client.evaluate(`(()=>{
-    const saves=[],frames=new Map(),timers=new Map(),performance={now:()=>0};
+    let clock=0;
+    const saves=[],frames=new Map(),timers=new Map(),performance={now:()=>clock};
     let reduced=false;
     const matchMedia=query=>({matches:reduced && query.includes('prefers-reduced-motion')});
     const window=new EventTarget();
@@ -312,6 +369,7 @@ try {
   console.log(summary,'Settings replay passed.');
   // Render to memory only. No output device, host volume or user settings are touched.
   const tones=await client.evaluate(`(async()=>{
+    const dropSpeed=${JSON.stringify(dropSpeed)};
     const game=(${registerCascade})();
     const results=[];
     for(let rows=1;rows<=4;rows++){
