@@ -4,6 +4,11 @@
 
 ## Prereleases
 
+### [v0.7.0-beta.2](https://github.com/dajiuge007/AgyPlay/releases/tag/v0.7.0-beta.2) · 2026-12-17
+
+- Fixed a connection error when Antigravity helper processes remained after the desktop app closed. The Windows shortcut now passes the local debugging options on every launch.
+- The launcher asks Electron to stay detached from the launcher's console to reduce the risk of unexpected exits when that console closes.
+
 ### [v0.7.0-beta.1](https://github.com/dajiuge007/AgyPlay/releases/tag/v0.7.0-beta.1) · 2026-12-16
 
 - All four games now pause and show “AI task complete” when AgyPlay detects that the current Antigravity task has finished. Resume when ready. Turn off **Pause and notify when AI finishes** in Settings to keep playing uninterrupted.

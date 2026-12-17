@@ -4,6 +4,11 @@
 
 ## 预发布版本
 
+### [v0.7.0-beta.2](https://github.com/dajiuge007/AgyPlay/releases/tag/v0.7.0-beta.2) · 2026-12-17
+
+- 修复 Antigravity 退出后仍有辅助进程运行，导致再次启动时 AgyPlay 连接失败的问题。Windows 快捷方式现在每次启动都会传入本机调试参数。
+- 启动器让 Antigravity 与启动控制台分离，降低关闭控制台时客户端意外退出的风险。
+
 ### [v0.7.0-beta.1](https://github.com/dajiuge007/AgyPlay/releases/tag/v0.7.0-beta.1) · 2026-12-16
 
 - 四款游戏默认开启「AI 任务完成时暂停并提醒」。检测到当前对话的任务完成后，游戏会自动暂停并显示「AI 任务已完成」。可以手动继续游戏，也可以在设置中关闭此功能。
