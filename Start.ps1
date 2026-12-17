@@ -6,12 +6,18 @@ try {
     if ($Launch) {
         $exe = Join-Path $env:LOCALAPPDATA 'Programs\antigravity\Antigravity.exe'
         if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Antigravity not found: $exe" }
-        $running = Get-Process -Name Antigravity -ErrorAction SilentlyContinue
-        if (!$running) {
+        # Sidecar helpers can outlive the desktop. Always pass the flags on shortcut
+        # activation and let Electron forward a second launch to an existing window.
+        $window = Get-Process -Name Antigravity -ErrorAction SilentlyContinue |
+            Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero }
+        if ($Background -or !$window) {
             $flags = '--remote-debugging-address=127.0.0.1 --remote-debugging-port=0'
+            $previousConsole = $env:ELECTRON_NO_ATTACH_CONSOLE
             # A PowerShell launcher breaks the shell's native shortcut-to-process association.
             # Supply the installed shortcut's AppUserModelID before Electron creates any windows.
             try {
+                # Closing the launcher's console must not terminate the desktop.
+                $env:ELECTRON_NO_ATTACH_CONSOLE = '1'
                 $appId = 'electron.app.Antigravity'
                 $shell = New-Object -ComObject Shell.Application
                 foreach ($folder in @("$env:APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar", [Environment]::GetFolderPath('Programs'))) {
@@ -71,10 +77,9 @@ namespace AgyPlay {
             } catch {
                 Write-Warning "Taskbar grouping unavailable: $($_.Exception.Message)"
                 Start-Process -FilePath $exe -WindowStyle Normal -ArgumentList $flags
+            } finally {
+                $env:ELECTRON_NO_ATTACH_CONSOLE = $previousConsole
             }
-        } elseif ($Background) {
-            # Let the app handle activation when minimized or running in the tray.
-            Start-Process -FilePath $exe -WindowStyle Normal
         }
     }
     $node = (Get-Command node.exe -CommandType Application | Select-Object -First 1).Source
