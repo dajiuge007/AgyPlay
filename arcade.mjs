@@ -34,15 +34,16 @@ export function arcade(root, spec, create, data, save, exit, showRate, showOptio
     get('status').hidden = running();
     get('status').textContent = over ? (game.won ? t.won : t.over) + ' · ' + game.score + t.points
       : prompt ? t.victory : t.paused;
-    pauseButton.title = t.pause + ' (P)';
+    pauseButton.title = t.pause + ' (' + t.space + ')';
     pauseButton.setAttribute('aria-label', t.pause);
     pauseButton.hidden = !running();
     undo.hidden = !game.undo;
     undo.disabled = !game.canUndo;
     undo.title = t.undo + ' (U)';
     undo.setAttribute('aria-label', t.undo);
-    get('instructions').textContent = t[spec.hint];
-    canvas.setAttribute('aria-description', t[spec.hint]);
+    const hint = over ? t.overHint : running() ? t[spec.hint] : t.resumeHint;
+    get('instructions').textContent = hint;
+    canvas.setAttribute('aria-description', hint);
     draw();
   }
   function stop(finishCue = false) {
@@ -133,11 +134,7 @@ export function arcade(root, spec, create, data, save, exit, showRate, showOptio
     canvas.focus({ preventScroll: true });
   }
   function command(key, repeat = false) {
-    if (key === 'p') {
-      if (!repeat && game.state !== 'gameover') action.click();
-      return true;
-    }
-    if (key === 'Enter') {
+    if (key === 'Enter' && (!running() || !spec.keys.includes(key))) {
       if (!repeat && (game.state === 'gameover' || game.victory)) action.click();
       else if (!repeat && spec.enterRestarts && running()) run(true);
       return true;

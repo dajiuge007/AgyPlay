@@ -92,7 +92,7 @@ export function cascade(data = {}, random = Math.random) {
       if(key==='ArrowLeft'||key==='ArrowRight')return shift(key==='ArrowLeft'?-1:1,0);
       if(key==='ArrowDown'){
         if(shift(0,1))score++;else lock();
-      }else if(key===' '){
+      }else if(key==='Enter'){
         const y=this.ghost;
         score+=(y-current.y)*2;
         current.y=y;
@@ -117,7 +117,7 @@ export function registerCascade(model, play, arcade) {
   return {
     id:'cascade', name:'cascade', description:'cascadeDesc', hint:'cascadeHint',
     defaults:{difficulty:1,clearSound:false}, levels:true,
-    keys:['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','x','z',' ','c','Shift','p'],
+    keys:['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','x','z','Enter','c','Shift'],
     repeat:['ArrowLeft','ArrowRight','ArrowDown'],
     size:()=>[17,21],
     playClear(audio,rows) {

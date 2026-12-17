@@ -3,6 +3,7 @@ export function shortcuts(root, current, action, close, signal, manager) {
   root.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
     const key = event.key;
+    const space = key === ' ' || event.code === 'Space';
     const game = current();
     const state = game?.state ?? 'idle';
     if (key === 'Escape') {
@@ -21,12 +22,12 @@ export function shortcuts(root, current, action, close, signal, manager) {
         if (!event.repeat) manager.navigate(key === 'ArrowDown' ? 1 : -1);
         return;
       }
-      if ((key === 'Enter' || key === ' ') && event.target.closest('#mg-home,#mg-pause,#mg-undo,#mg-exit,#mg-close,#mg-restart')) {
+      if ((key === 'Enter' || space) && event.target.closest('#mg-home,#mg-pause,#mg-undo,#mg-exit,#mg-close,#mg-restart')) {
         event.stopPropagation();
         if (event.repeat) event.preventDefault();
         return;
       }
-      if (game?.key) {
+      if (!space && game?.key) {
         if (game.key(key, event.repeat)) {
           event.preventDefault();
           event.stopPropagation();
@@ -36,7 +37,6 @@ export function shortcuts(root, current, action, close, signal, manager) {
     }
 
     const enter = key === 'Enter';
-    const space = key === ' ' || event.code === 'Space';
     const direction = key.length === 1 ? key.toLowerCase() : key;
     if (!enter && !space && (!game || !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(direction))) return;
 

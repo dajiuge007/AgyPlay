@@ -275,7 +275,7 @@ test('blocks: seven bag, boundaries, kicks, rotations, hold gate and drop scorin
   const ids = [];
   for (let i=0; i<14; i++) {
     ids.push(game.current.id);
-    game.move(' ');
+    game.move('Enter');
     game.board.fill(0);
   }
   assert.equal(new Set(ids.slice(0,7)).size, 7);
@@ -295,7 +295,9 @@ test('blocks: seven bag, boundaries, kicks, rotations, hold gate and drop scorin
   assert.ok(game.move('ArrowRight'));
   assert.equal(game.current.x,left+1);
   const points=game.score;
-  game.move(' ');
+  assert.equal(game.move(' '),false);
+  assert.equal(game.score,points);
+  game.move('Enter');
   assert.ok(game.score>points);
   assert.equal(game.board.filter(Boolean).length,4);
   assert.ok(game.move('Shift'));
@@ -303,10 +305,10 @@ test('blocks: seven bag, boundaries, kicks, rotations, hold gate and drop scorin
   game.pause();
   const paused=game.current;
   game.tick();
-  assert.equal(game.move(' '),false);
+  assert.equal(game.move('Enter'),false);
   assert.deepEqual(game.current,paused);
   game.resume();
-  for(let i=0;i<30&&game.state==='playing';i++) game.move(' ');
+  for(let i=0;i<30&&game.state==='playing';i++) game.move('Enter');
   assert.equal(game.state,'gameover');
 });
 
@@ -323,7 +325,7 @@ test('blocks: one to four rows, combo, speed and lock collision', () => {
       game.board[y*10+x]=0;
     }
     const drop=game.ghost-game.current.y;
-    game.move(' ');
+    game.move('Enter');
     assert.equal(game.lines,count);
     assert.deepEqual(game.clear.rows,Array.from({length:count},(_,i)=>19-i));
     assert.ok(game.clear.board.slice(200-count*10).every(Boolean));
@@ -335,13 +337,13 @@ test('blocks: one to four rows, combo, speed and lock collision', () => {
       game.board.fill(0);
       game.board.fill(2,160);
       const before=game.score,level=game.level,drop=game.ghost-game.current.y;
-      game.move(' ');
+      game.move('Enter');
       assert.equal(game.score-before,drop*2+level*(800+50*(i+1)));
     }
     assert.equal(game.combo,4);
     assert.equal(game.level,2);
     assert.ok(game.delay<delay);
-    game.move(' ');
+    game.move('Enter');
     assert.equal(game.combo,0);
     assert.equal(game.clear,null);
   }
@@ -360,7 +362,7 @@ test('blocks: clear only complete rows, preserving holes and suspended cells', (
     game.board[150+col+(col%2)*10]=3;
   }
   const expected=[...Array(10).fill(0),...game.board.slice(0,190)];
-  game.move(' ');
+  game.move('Enter');
   assert.equal(game.lines,1);
   assert.deepEqual(game.board,expected);
 });
@@ -383,7 +385,7 @@ test('blocks: separate full rows drop the rows above by different distances with
   expected.splice(160,10);
   expected.unshift(...Array(20).fill(0));
   const drop=game.ghost-game.current.y;
-  game.move(' ');
+  game.move('Enter');
   assert.equal(game.lines,2);
   assert.equal(game.combo,1);
   assert.equal(game.score,300+drop*2);
@@ -401,7 +403,7 @@ test('blocks: clear animation wipes from the center and drops whole rows without
     game.board[row*10+col]=0;
   }
   game.board[150]=game.board[151]=game.board[170]=game.board[190]=3;
-  game.move(' ');
+  game.move('Enter');
   assert.deepEqual(game.clear.rows,[18,16]);
   const before=JSON.stringify(game);
   const spec=registerCascade(cascade);
@@ -665,7 +667,8 @@ test('panel routes only current game keys, protects native fields and releases l
     calls.push([id,k,repeat]);
     return k !== 'q';
   }});
-  shortcuts(root, () => active, {}, () => exits++, abort.signal, {navigate:n => selected+=n});
+  let toggles = 0;
+  shortcuts(root, () => active, {click:()=>toggles++}, () => exits++, abort.signal, {navigate:n => selected+=n});
   function send(key, props = {}) {
     let prevented = false;
     handler?.({key, target:{closest:()=>null}, repeat:false, preventDefault(){prevented=true;}, stopPropagation(){}, ...props});
@@ -674,6 +677,14 @@ test('panel routes only current game keys, protects native fields and releases l
   assert.ok(send('ArrowDown'));
   assert.equal(selected,1);
   active=session('cascade');
+  assert.ok(send(' '));
+  assert.ok(send(' ',{repeat:true}));
+  active.state='paused';
+  assert.ok(send('Unidentified',{code:'Space'}));
+  active.state='gameover';
+  assert.ok(send(' '));
+  assert.equal(toggles,2);
+  active.state='playing';
   assert.ok(send('ArrowLeft',{repeat:true}));
   assert.equal(send('q'),false);
   active=session('merge');

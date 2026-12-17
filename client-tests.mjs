@@ -69,7 +69,7 @@ async function isolated(manage, games, data, save) {
       check(view.state==='paused' && !notice.hidden && !frames.size && !timers.size, 'AI pause');
       check(notice.textContent === (lang==='zh'?'AI 任务已完成':'AI task complete'), 'AI notice');
       check(get('score').textContent===score && get('settings').hidden, 'pause preserves score');
-      get('action').click();
+      key(' ');
       done();
       await Promise.resolve();
       check(view.state==='playing' && notice.hidden, 'resume without duplicate pause');
@@ -79,7 +79,7 @@ async function isolated(manage, games, data, save) {
       done();
       await Promise.resolve();
       check(view.state==='playing', 'manual cancel');
-      key(index?'p':' ');
+      key(' ');
       run();
       await Promise.resolve();
       done();
@@ -94,7 +94,7 @@ async function isolated(manage, games, data, save) {
       done();
       await Promise.resolve();
       check(view.state==='playing' && notice.hidden, 'disabled completion pause');
-      key(index?'p':' ');
+      key(' ');
       get('toggle').click();
       toggle.click();
       get('action').click();
@@ -152,6 +152,9 @@ async function isolated(manage, games, data, save) {
         } else card.click();
         check(view.state==='playing' && observers===1 && view.selected===game,'start '+game.id);
         if (cycle < 2) await taskChecks(index,lang);
+        key('p');
+        check(view.state==='playing','old pause shortcut inactive');
+        if(index)check(get('pause').title.includes(lang==='zh'?'空格':'Space'),'pause tooltip');
         check(get('sound').parentElement.hidden===(game.id!=='cascade'),'sound switch scope');
         const speaker=get('sound-badge');
         check(speaker.hidden===!(game.id==='cascade' && cycle%2),'speaker visibility at start');
@@ -167,9 +170,9 @@ async function isolated(manage, games, data, save) {
           key('w');
         } else if (game.id==='cascade') {
           fire(700);
-          key('x');key('z');key('Shift');key('ArrowLeft',true);key(' ');
+          key('x');key('z');key('Shift');key('ArrowLeft',true);key('Enter');
           const score=get('score').textContent;
-          key(' ',true);
+          key('Enter',true);
           check(+score>0 && get('score').textContent===score,'hard drop');
           check(!frames.size && cues===Math.floor(cycle/2),'no clear, no animation or sound');
           // Complete the bottom row with the next piece, by gravity or a drop.
@@ -182,7 +185,7 @@ async function isolated(manage, games, data, save) {
           if(cycle%3){
             const ticks=g.ghost-g.current.y+1;
             for(let i=0;i<ticks;i++)cycle%3===1?fire(700):key('ArrowDown',true);
-          }else key(' ');
+          }else key('Enter');
           check(g.lines===1 && timers.size===1,'line clear and gravity');
           const clearedScore=g.score;
           if(reduced)check(!frames.size && progress===1,'reduced motion');
@@ -215,7 +218,16 @@ async function isolated(manage, games, data, save) {
           check(+get('score').textContent>0,'reveal');
           if(view.state==='playing')fire(1000);
         }
-        if(view.state==='playing')key(index?'p':' ');
+        if(view.state==='playing'){
+          const before=get('score').textContent;
+          key(' ');
+          key(' ',true);
+          check(view.state==='paused' && get('score').textContent===before,'space pauses once without moving');
+          if(game.id==='cascade'){
+            key('Enter');
+            check(view.state==='paused' && get('score').textContent===before,'no hard drop when paused');
+          }
+        }
         check(view.state!=='playing' && !frames.size && !timers.size,'pause');
         if(game.id==='cascade')check(progress===1,'pause settles cleared rows');
         const score=get('score').textContent;
@@ -233,9 +245,11 @@ async function isolated(manage, games, data, save) {
         check(get('board').dataset.theme===theme.value && get('score').textContent===score,'style');
         check(host.scrollWidth<=host.clientWidth && get('action').offsetWidth>0,'layout');
         if (view.state==='paused') {
-          get('action').click();
+          key(' ');
+          key(' ',true);
+          check(view.state==='playing' && get('score').textContent===score,'space resumes once');
           if(game.id==='cascade')check(contexts===1-cycle%2 && cues===Math.floor((cycle+1)/2),'resume without replay');
-          key(index?'p':' ');
+          key(' ');
           get('restart').click();
           if(game.id==='cascade')check(speaker.hidden===!!(cycle%2),'speaker after restart');
         } else key('Enter');

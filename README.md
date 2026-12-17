@@ -46,12 +46,12 @@ The first installation adds a separate desktop shortcut and leaves the original 
 
 Click a game card to start immediately. To adjust the settings first, use ↑ or ↓ to select a game, open **Settings**, then press **Enter** to play.
 
-| Game | Controls | Pause |
+| Game | Controls | Pause / Resume |
 | --- | --- | --- |
 | Snake | Arrow keys or WASD to steer | Space or click the board |
-| Tetris | ← → to move, ↑ to rotate, ↓ to soft drop, Space to hard drop, C to hold | P |
-| 2048 | Arrow keys, WASD or swipe to slide tiles, U to undo | P |
-| Minesweeper | Left-click to reveal, right-click or press and hold to flag | P |
+| Tetris | ← → to move, ↑ to rotate, ↓ to soft drop, Enter to hard drop, C to hold | Space |
+| 2048 | Arrow keys, WASD or swipe to slide tiles, U to undo | Space |
+| Minesweeper | Left-click to reveal, right-click or press and hold to flag | Space |
 
 - **Themes** — Each game remembers its own choice of Retro, Pixel, Classic, Neon or Minimal. You can switch themes while paused.
 - **Language** — Use the menu in the upper-right corner of the lobby to choose **Follow Antigravity**, **中文** or **English**.
@@ -140,7 +140,7 @@ Pieces come from a shuffled bag of seven shapes on a 10 × 20 board. When a piec
 | --- | --- |
 | ← → / ↓ | Move sideways or soft drop. Hold to repeat. |
 | ↑ or X / Z | Rotate clockwise or counterclockwise. The game tries nearby positions at the edges. |
-| Space | Hard drop and lock immediately |
+| Enter | Hard drop and lock immediately during play |
 | C or Shift | Hold or swap a piece once before it locks |
 
 Cleared rows flash and disappear from the center outward. Rows above them then drop together. The animation lasts up to 300 ms and shortens as the game speeds up. You can control the next piece immediately. Pausing shows the final board, and reduced motion skips the animation.
